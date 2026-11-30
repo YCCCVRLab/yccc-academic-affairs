@@ -153,7 +153,7 @@
       <div class="builder-shell">
         <div class="builder-head">
           <div><p class="builder-kicker">Academic Affairs</p><h2 class="builder-title">Site Builder</h2><p class="builder-subtitle">Drag sections and home cards by the ⠿ handle. Click text to edit it. Use + Add content at the bottom of the page to add a section. Links and buttons stay inactive in edit mode; switch to Preview links when you want to test them. Changes stay private until you publish.</p><p class="sb-storage-note">Changes are saved in Supabase: pages in <code>aa_site_pages</code>, branding and footer in <code>aa_site_settings</code>. The public site reads only published pages.</p></div>
-          <div class="sb-actions"><button id="sbDocOpen" type="button" class="sb-button sb-doc-open">Document editor v2</button><button id="sbHistory" type="button" class="sb-button">History</button><button id="sbTemplate" type="button" class="sb-button">Template &amp; embed</button><button id="sbViewSite" type="button" class="sb-button">View site</button><button id="sbFullscreen" type="button" class="sb-button" aria-pressed="false">Full screen</button><button id="sbSaveDraft" type="button" class="sb-button">Save draft</button><button id="sbPublish" type="button" class="sb-button primary">Publish</button></div>
+          <div class="sb-actions"><button id="sbDocOpen" type="button" class="sb-button sb-doc-open">Document editor</button><button id="sbHistory" type="button" class="sb-button">History</button><button id="sbTemplate" type="button" class="sb-button">Template &amp; embed</button><button id="sbViewSite" type="button" class="sb-button">View site</button><button id="sbFullscreen" type="button" class="sb-button" aria-pressed="false">Full screen</button><button id="sbSaveDraft" type="button" class="sb-button">Save draft</button><button id="sbPublish" type="button" class="sb-button primary">Publish</button></div>
         </div>
         <div id="sbStatus" class="builder-status" role="status">Loading site content…</div>
         <div class="sb-builder-meta"><span id="sbSaveLocation" class="sb-save-location">Storage: Supabase · loading…</span><span id="sbCollabState" class="sb-collab-state" title="Live editor presence and draft sync">Live collaboration: connecting…</span></div>
@@ -169,35 +169,113 @@
             </div>
           </div>
         </div>
-        <div id="sbDocEditor" class="sb-doc-editor" hidden aria-label="Site Builder v2 document editor">
-          <header class="sb-doc-titlebar">
-            <div class="sb-doc-title-left"><span class="sb-doc-mark">AA</span><strong>Site Builder v2</strong><span class="sb-doc-divider"></span><span id="sbDocPageName">Document</span></div>
-            <div class="sb-doc-title-center"><label for="sbDocPageSelect">Open page</label><select id="sbDocPageSelect"></select></div>
-            <div class="sb-doc-title-actions"><span id="sbDocSaveState" class="sb-doc-save-state">Saved</span><button id="sbDocClose" type="button">Classic builder</button><button id="sbDocSaveDraft" type="button">Save draft</button><button id="sbDocPublish" type="button" class="primary">Publish</button></div>
+        <div id="sbDocEditor" class="sb-doc" hidden aria-label="Academic Affairs site document editor">
+          <header class="doc-bar">
+            <div class="doc-brand">
+              <span class="doc-mark" aria-hidden="true">AA</span>
+              <span class="doc-brand-text"><strong>Academic Affairs</strong><small>Site document editor</small></span>
+              <span class="doc-route" id="sbDocRoute">#/</span>
+            </div>
+            <label class="doc-switch"><span>Document</span><select id="sbDocPageSelect"></select></label>
+            <div class="doc-bar-actions">
+              <span class="doc-state" id="sbDocSaveState">Saved</span>
+              <button type="button" class="doc-btn" id="sbDocSaveDraft">Save draft</button>
+              <button type="button" class="doc-btn primary" id="sbDocPublish">Publish</button>
+              <button type="button" class="doc-btn ghost" id="sbDocClose">Close</button>
+            </div>
           </header>
-          <div class="sb-doc-tabs" role="tablist" aria-label="Document tools">
-            <button id="sbDocTabHome" type="button" class="active" data-doc-tab="home" role="tab" aria-selected="true">Home</button>
-            <button id="sbDocTabInsert" type="button" data-doc-tab="insert" role="tab" aria-selected="false">Insert</button>
-            <button id="sbDocTabReview" type="button" data-doc-tab="review" role="tab" aria-selected="false">Review</button>
-            <span class="sb-doc-tab-note">Editing <strong id="sbDocTabPage">page</strong> · <span id="sbDocWordCount">0 words</span></span>
+          <div class="doc-ribbon" role="toolbar" aria-label="Document tools">
+            <div class="doc-group">
+              <div class="doc-row">
+                <button type="button" id="sbDocUndo" data-doc-command="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+                <button type="button" id="sbDocRedo" data-doc-command="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button>
+              </div>
+              <span class="doc-group-label">History</span>
+            </div>
+            <div class="doc-group">
+              <div class="doc-row">
+                <label class="doc-select"><span>Style</span><select id="sbDocStyle" aria-label="Paragraph style"><option value="p">Normal text</option><option value="h2">Heading</option><option value="h3">Subheading</option></select></label>
+              </div>
+              <span class="doc-group-label">Text style</span>
+            </div>
+            <div class="doc-group">
+              <div class="doc-row">
+                <button type="button" data-doc-command="bold" title="Bold (Ctrl+B)" aria-label="Bold"><strong>B</strong></button>
+                <button type="button" data-doc-command="italic" title="Italic (Ctrl+I)" aria-label="Italic"><em>I</em></button>
+                <button type="button" data-doc-command="underline" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u></button>
+                <button type="button" data-doc-command="strikeThrough" title="Strikethrough" aria-label="Strikethrough"><s>S</s></button>
+                <span class="doc-swatches" aria-label="Text color">
+                  <button type="button" class="doc-swatch" data-doc-color="#0a2240" style="background:#0a2240" title="Navy text" aria-label="Navy text"></button>
+                  <button type="button" class="doc-swatch" data-doc-color="#007eaf" style="background:#007eaf" title="Blue text" aria-label="Blue text"></button>
+                  <button type="button" class="doc-swatch" data-doc-color="#8a7638" style="background:#8a7638" title="Gold text" aria-label="Gold text"></button>
+                  <button type="button" class="doc-swatch" data-doc-color="#26323b" style="background:#26323b" title="Dark text" aria-label="Dark text"></button>
+                </span>
+              </div>
+              <span class="doc-group-label">Format</span>
+            </div>
+            <div class="doc-group">
+              <div class="doc-row">
+                <button type="button" data-doc-align="left" title="Align left" aria-label="Align left">⇤</button>
+                <button type="button" data-doc-align="center" title="Center" aria-label="Center">↔</button>
+                <button type="button" data-doc-align="right" title="Align right" aria-label="Align right">⇥</button>
+                <button type="button" data-doc-list="unordered" title="Bulleted list" aria-label="Bulleted list">•</button>
+                <button type="button" data-doc-list="ordered" title="Numbered list" aria-label="Numbered list">1.</button>
+                <button type="button" data-doc-link title="Add a link (Ctrl+K)">Link</button>
+                <button type="button" data-doc-command="unlink" title="Remove the link" aria-label="Unlink">Unlink</button>
+                <button type="button" data-doc-command="removeFormat" title="Clear formatting">Clear</button>
+              </div>
+              <span class="doc-group-label">Paragraph</span>
+            </div>
+            <div class="doc-group">
+              <div class="doc-row">
+                <button type="button" id="sbDocInsertBtn" aria-expanded="false" aria-haspopup="true">+ Insert section</button>
+                <button type="button" data-doc-block-action="up" title="Move section up (Alt+↑)" aria-label="Move section up">↑</button>
+                <button type="button" data-doc-block-action="down" title="Move section down (Alt+↓)" aria-label="Move section down">↓</button>
+                <button type="button" data-doc-block-action="duplicate" title="Duplicate section" aria-label="Duplicate section">⧉</button>
+                <button type="button" data-doc-block-action="delete" title="Remove section" aria-label="Remove section">Remove</button>
+              </div>
+              <span class="doc-group-label">Sections</span>
+            </div>
           </div>
-          <div id="sbDocRibbonHome" class="sb-doc-ribbon" data-doc-ribbon="home">
-            <div class="sb-doc-group"><div class="sb-doc-group-row"><button type="button" data-doc-cmd="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button type="button" data-doc-cmd="redo" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button></div><span class="sb-doc-group-label">History</span></div>
-            <div class="sb-doc-group"><div class="sb-doc-group-row"><label class="sb-doc-select-wrap"><span>Style</span><select id="sbDocStyle" aria-label="Paragraph style"><option value="p">Normal</option><option value="h1">Title</option><option value="h2">Heading 1</option><option value="h3">Heading 2</option></select></label></div><span class="sb-doc-group-label">Styles</span></div>
-            <div class="sb-doc-group sb-doc-font-group"><div class="sb-doc-group-row"><label class="sb-doc-select-wrap"><span>Font</span><select id="sbDocFont" aria-label="Font family"><option value="Calibri, Segoe UI, Arial, sans-serif">Calibri</option><option value="Arial, Helvetica, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="'Times New Roman', serif">Times New Roman</option></select></label><label class="sb-doc-select-wrap"><span>Size</span><select id="sbDocSize" aria-label="Font size"><option>11</option><option>12</option><option>14</option><option selected>16</option><option>18</option><option>20</option><option>24</option><option>28</option><option>32</option><option>36</option><option>48</option></select></label><button type="button" data-doc-cmd="bold" title="Bold (Ctrl+B)" aria-label="Bold"><strong>B</strong></button><button type="button" data-doc-cmd="italic" title="Italic (Ctrl+I)" aria-label="Italic"><em>I</em></button><button type="button" data-doc-cmd="underline" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u></button><label class="sb-doc-color" title="Text color"><span>A</span><input id="sbDocColor" type="color" value="#1f1f1f" aria-label="Text color"></label></div><span class="sb-doc-group-label">Font</span></div>
-            <div class="sb-doc-group"><div class="sb-doc-group-row"><button type="button" data-doc-align="left" title="Align left" aria-label="Align left">⇤</button><button type="button" data-doc-align="center" title="Center" aria-label="Center">↔</button><button type="button" data-doc-align="right" title="Align right" aria-label="Align right">⇥</button><button type="button" data-doc-align="justify" title="Justify" aria-label="Justify">☰</button><button type="button" data-doc-list="unordered" title="Bulleted list" aria-label="Bulleted list">•</button><button type="button" data-doc-list="ordered" title="Numbered list" aria-label="Numbered list">1.</button><button type="button" data-doc-link title="Insert link (Ctrl+K)" aria-label="Insert link">Link</button><button type="button" data-doc-cmd="removeFormat" title="Clear formatting" aria-label="Clear formatting">Clear</button></div><span class="sb-doc-group-label">Paragraph</span></div>
+          <div class="doc-insert-menu" id="sbDocInsertMenu" hidden role="menu" aria-label="Insert a section"></div>
+          <div class="doc-main">
+            <aside class="doc-rail">
+              <div class="doc-rail-block">
+                <div class="doc-rail-head"><h3>Documents</h3><span id="sbDocDocCount"></span></div>
+                <input id="sbDocSearch" type="search" placeholder="Search pages" aria-label="Search pages" autocomplete="off">
+                <div class="doc-docs" id="sbDocDocs"></div>
+              </div>
+              <div class="doc-rail-block doc-rail-outline">
+                <div class="doc-rail-head"><h3>Sections</h3><span id="sbDocSectionCount"></span></div>
+                <div class="doc-outline" id="sbDocOutline"></div>
+                <button type="button" class="doc-add" id="sbDocAddSection">+ Add a section</button>
+              </div>
+            </aside>
+            <div class="doc-stage" id="sbDocStage">
+              <div class="doc-stage-inner">
+                <div class="doc-sheet"><iframe id="sbDocFrame" class="doc-frame" title="Page content — click any section to edit it"></iframe></div>
+                <p class="doc-paper-note">Shown with the public site styles. Drag the ⠿ handle to reorder a section.</p>
+              </div>
+            </div>
+            <aside class="doc-panel" id="sbDocPanel" aria-label="Section settings"></aside>
           </div>
-          <div id="sbDocRibbonInsert" class="sb-doc-ribbon" data-doc-ribbon="insert" hidden>
-            <div class="sb-doc-group"><div class="sb-doc-group-row"><button type="button" data-doc-insert="text">+ Text section</button><button type="button" data-doc-cmd="insertHorizontalRule">Horizontal line</button><button type="button" data-doc-link>Link</button></div><span class="sb-doc-group-label">Insert</span></div>
-            <div class="sb-doc-group"><div class="sb-doc-hint">Text sections are fully editable here. Cards, images, embeds, and other visual sections stay locked so their layout is not damaged.</div><span class="sb-doc-group-label">Document</span></div>
+          <footer class="doc-status">
+            <span id="sbDocWords">0 words</span>
+            <span id="sbDocSelection">No section selected</span>
+            <span class="doc-status-spacer"></span>
+            <span id="sbDocNotice" role="status"></span>
+            <span class="doc-shortcuts">Ctrl+Z undo · Alt+↑/↓ move · Ctrl+S save</span>
+          </footer>
+          <div class="doc-dialog" id="sbDocDialog" hidden role="dialog" aria-modal="true" aria-labelledby="sbDocDialogTitle">
+            <form class="doc-dialog-card" id="sbDocDialogForm">
+              <h3 id="sbDocDialogTitle">Add a link</h3>
+              <div id="sbDocDialogFields"></div>
+              <div class="doc-dialog-actions">
+                <button type="button" class="doc-btn ghost-dark" id="sbDocDialogCancel">Cancel</button>
+                <button type="submit" class="doc-btn primary-dark" id="sbDocDialogApply">Apply</button>
+              </div>
+            </form>
           </div>
-          <div id="sbDocRibbonReview" class="sb-doc-ribbon" data-doc-ribbon="review" hidden>
-            <div class="sb-doc-group"><div class="sb-doc-review"><strong id="sbDocReviewWords">0 words</strong><span>Document word count</span></div><span class="sb-doc-group-label">Proofing</span></div>
-            <div class="sb-doc-group"><div class="sb-doc-hint">Use the classic builder for page settings, cards, images, embeds, and site-wide branding.</div><span class="sb-doc-group-label">Classic tools</span></div>
-          </div>
-          <div class="sb-doc-ruler" aria-hidden="true"><span></span></div>
-          <div class="sb-doc-canvas" id="sbDocCanvas"><div class="sb-doc-page" id="sbDocPage"><div class="sb-doc-head"><h1 id="sbDocTitle" contenteditable="plaintext-only" spellcheck="true"></h1><p id="sbDocSummary" contenteditable="plaintext-only" spellcheck="true"></p></div><div class="sb-doc-body" id="sbDocBody"></div><div class="sb-doc-page-footer"><span>Academic Affairs</span><span>Site Builder v2</span></div></div></div>
-          <footer class="sb-doc-statusbar"><span>Page 1 of 1</span><span id="sbDocWords">0 words</span><span id="sbDocSaveHint">Changes save in Supabase</span><span id="sbDocNotice" role="status"></span></footer>
         </div>
       </div>`;
     $('sbViewSite').onclick = () => window.open(new URL('index.html', adminBase).href, '_blank', 'noopener');
@@ -511,219 +589,956 @@
   };
   const refreshPreview = () => { syncInlineEdits(); renderPreview(); };
 
-  /* Site Builder v2: a document-first editor layered over the existing block model. */
-  const setDocNotice = (message, error = false) => {
+  /* ------------------------------------------------------------------
+     Site document editor (v2)
+     A site-styled WYSIWYG surface: page content renders with the real
+     public stylesheet inside a paper sheet, and every section is edited,
+     moved, inserted, duplicated, removed or undone in place.
+  ------------------------------------------------------------------ */
+  let docSelected = -1;
+  let docHistory = { stack: [], index: 0 };
+  let docHistoryTimer = null;
+  let docOutlineTimer = null;
+  let docMeasureTimer = null;
+  let docNoticeTimer = null;
+  let docCaret = null;
+  let docDragFrom = -1;
+  let docDialogResolve = null;
+  let docInsertAt = null;
+  let docSearchTerm = '';
+  let docHistorySlug = null;
+
+  const docFrameDoc = () => { try { return $('sbDocFrame')?.contentDocument || null; } catch { return null; } };
+  const docFrameWin = () => { try { return $('sbDocFrame')?.contentWindow || null; } catch { return null; } };
+  const docTrim = value => String(value ?? '').replace(/\s+/g, ' ').trim();
+  const docPageEl = doc => doc?.querySelector('.aa-doc-page') || null;
+
+  const docNotice = (message, error = false) => {
     const el = $('sbDocNotice'); if (!el) return;
     el.textContent = message || '';
-    el.style.color = error ? '#b42318' : '';
+    el.classList.toggle('is-error', !!error);
+    clearTimeout(docNoticeTimer);
+    if (message) docNoticeTimer = setTimeout(() => { el.textContent = ''; }, error ? 9000 : 6000);
   };
-  const saveDocRange = () => {
-    if (!docMode) return;
-    const selection = window.getSelection(), body = $('sbDocBody');
-    if (!selection?.rangeCount || !body?.contains(selection.anchorNode)) return;
-    docRange = selection.getRangeAt(0).cloneRange();
+  const docMeasure = () => {
+    const frame = $('sbDocFrame'); if (!frame) return;
+    const doc = docFrameDoc(); if (!doc) return;
+    const height = Math.max(520, doc.body?.scrollHeight || 0, doc.documentElement?.scrollHeight || 0);
+    frame.style.height = height + 'px';
   };
-  const restoreDocRange = () => {
-    if (!docRange || !docRange.startContainer?.isConnected) docRange = null;
-    const selection = window.getSelection();
-    if (!docRange || !selection) { $('sbDocBody')?.focus(); return false; }
-    try { selection.removeAllRanges(); selection.addRange(docRange); return true; } catch { docRange = null; return false; }
+  const docMeasureSoon = () => { clearTimeout(docMeasureTimer); docMeasureTimer = setTimeout(docMeasure, 90); };
+  const docScheduleOutline = () => { clearTimeout(docOutlineTimer); docOutlineTimer = setTimeout(docRenderOutline, 400); };
+
+  const docFrameCss = `
+html,body{background:#fff}
+body.aa-doc-frame{margin:0!important;padding:0!important;color:#26323b}
+body.aa-doc-frame a{pointer-events:none}
+.aa-doc-page,.detail-section.aa-doc-page{padding:44px 56px 38px!important;border-top:0!important;max-width:none!important;min-height:0!important;scroll-margin:0!important}
+.aa-doc-meta{margin:0 0 20px;padding-bottom:16px;border-bottom:1px solid #e2e7ea}
+.aa-doc-title{margin:0;color:var(--navy,#0a2240);font-family:"Rift Bold Italic","Rift",Arial,sans-serif;font-size:38px;font-style:italic;font-weight:700;line-height:1.08;letter-spacing:-.2px}
+.aa-doc-summary{max-width:760px;margin:10px 0 0;color:#5d6a74;font-size:16px;line-height:1.6}
+[data-ph]:empty:before{content:attr(data-ph);color:#a3aeb6;font-style:italic}
+.aa-doc-block{position:relative;margin:2px -12px;padding:5px 12px;border:1px solid transparent;border-radius:7px;transition:background .12s,border-color .12s}
+.aa-doc-block:hover{background:rgba(0,160,223,.045);border-color:rgba(0,160,223,.26)}
+.aa-doc-block.is-selected{background:rgba(0,160,223,.05);border-color:#00a0df}
+.aa-doc-block.is-editing{box-shadow:0 0 0 3px rgba(0,160,223,.15)}
+.aa-doc-block.is-dragging{opacity:.35}
+.aa-doc-block.is-over{box-shadow:0 -3px 0 #c6b784}
+.aa-doc-tools{position:absolute;top:-14px;right:8px;z-index:20;display:flex;align-items:center;gap:1px;padding:2px 3px;border-radius:5px;border-bottom:2px solid #c6b784;background:#0a2240;color:#fff;box-shadow:0 3px 10px rgba(10,34,64,.25);opacity:0;pointer-events:none;transition:opacity .12s;font:10px/1 Arial,sans-serif}
+.aa-doc-block:hover>.aa-doc-tools,.aa-doc-block.is-selected>.aa-doc-tools,.aa-doc-tools:focus-within{opacity:1;pointer-events:auto}
+.aa-doc-tools .aa-doc-type{padding:0 5px 0 2px;color:#e6d9ac;font-size:9px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;white-space:nowrap}
+.aa-doc-grip{padding:0 4px;color:#9fc6db;font-size:12px;letter-spacing:1px;cursor:grab}
+.aa-doc-tools button{width:20px;height:20px;padding:0;border:0;border-radius:3px;background:transparent;color:#dbe7ef;font:700 12px/1 Arial,sans-serif;cursor:pointer}
+.aa-doc-tools button:hover{background:rgba(255,255,255,.18);color:#fff}
+.aa-doc-tools button.del:hover{background:#b42318}
+.aa-doc-tools button:disabled{opacity:.3;cursor:default}
+.aa-doc-tools button.wide{width:auto;padding:0 6px;font-size:9px;letter-spacing:.3px;text-transform:uppercase}
+[contenteditable]{outline:none}
+h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,figcaption[contenteditable]:focus,summary[contenteditable]:focus,span[contenteditable]:focus,a[contenteditable]:focus{background:rgba(0,160,223,.06);box-shadow:0 0 0 2px rgba(0,160,223,.16);border-radius:3px}
+.aa-doc-html[contenteditable]:focus{box-shadow:0 0 0 2px rgba(0,160,223,.16);border-radius:4px}
+.aa-doc-addzone{display:flex;flex-direction:column;align-items:center;gap:5px;margin:26px 0 4px;padding:14px;border:1px dashed #b9cbd6;border-radius:8px;background:#f7fbfd;text-align:center}
+.aa-doc-addzone button{padding:9px 16px;border:1px solid #0a2240;border-radius:6px;background:#fff;color:#0a2240;font:800 13px Arial,sans-serif;cursor:pointer}
+.aa-doc-addzone button:hover{background:#0a2240;color:#fff}
+.aa-doc-addzone span{color:#7b8892;font-size:11px}
+.aa-doc-empty{padding:13px;border:1px dashed #c8d6de;border-radius:6px;background:#f8fbfc;color:#7b8892;font-size:12px;text-align:center}
+.aa-doc-inlinehint{display:block;margin-top:5px;color:#8794a0;font-size:11px;font-style:italic}
+.aa-doc-embed-card{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px dashed #b9cbd6;border-radius:6px;background:#f7fbfd}
+.aa-doc-embed-badge{align-self:flex-start;padding:2px 7px;border-radius:999px;background:#0a2240;color:#e6d9ac;font:800 9px/1.6 Arial,sans-serif;letter-spacing:.6px;text-transform:uppercase}
+.aa-doc-embed-card strong{color:#0a2240;font-size:13px}
+.aa-doc-embed-card code{color:#5d6a74;font-size:11px;word-break:break-all}
+.aa-doc-embed-note{color:#8794a0;font-size:11px}
+.aa-doc-readonly{pointer-events:none}
+.aa-doc-menu{position:absolute;z-index:60;display:grid;grid-template-columns:1fr 1fr;gap:5px;width:274px;padding:8px;border:1px solid #cfd9df;border-radius:8px;background:#fff;box-shadow:0 14px 34px rgba(10,34,64,.24);font:12px Arial,sans-serif}
+.aa-doc-menu p{grid-column:1/-1;margin:0 0 2px;color:#8794a0;font:800 10px Arial,sans-serif;letter-spacing:.5px;text-transform:uppercase}
+.aa-doc-menu button{padding:8px;border:1px solid #e3e9ec;border-radius:5px;background:#fbfcfd;color:#26323b;font:700 12px Arial,sans-serif;text-align:left;cursor:pointer}
+.aa-doc-menu button:hover{border-color:#00a0df;background:#eef8fc;color:#0a2240}
+.aa-doc-empty-page{padding:40px 20px;border:1px dashed #c8d6de;border-radius:8px;background:#f8fbfc;text-align:center;color:#5d6a74}
+.aa-doc-empty-page strong{display:block;margin-bottom:4px;color:#0a2240;font-size:16px}
+@media(max-width:640px){.aa-doc-page,.detail-section.aa-doc-page{padding:26px 20px 28px!important}.aa-doc-title{font-size:28px}}
+`;
+
+  const docPh = { title: 'Page title', summary: 'Add a short description — it appears above the page and on cards', eyebrow: 'Optional small label', text: 'Write something…', title2: '' };
+  const docPlaceholder = (field, fallback) => docPh[field] || fallback || 'Write something…';
+  const docPropTag = (tag, field, value, className, placeholder, extra = '') =>
+    `<${tag}${className ? ` class="${className}"` : ''} data-doc-prop="${field}" data-ph="${esc(placeholder || docPlaceholder(field))}" contenteditable="true" spellcheck="true"${extra}>${esc(value || '')}</${tag}>`;
+  const docItemTag = (tag, index, field, value, className, placeholder, extra = '') =>
+    `<${tag}${className ? ` class="${className}"` : ''} data-doc-item="${index}" data-doc-item-field="${field}" data-ph="${esc(placeholder)}" contenteditable="true" spellcheck="true"${extra}>${esc(value || '')}</${tag}>`;
+
+  const docBlockSnippet = block => {
+    if (!block) return '';
+    if (['rich_text', 'legacy_html'].includes(block.type)) {
+      const parsed = new DOMParser().parseFromString('<body>' + (block.html || '') + '</body>', 'text/html');
+      return docTrim(parsed.body.textContent);
+    }
+    if (block.type === 'heading') return docTrim([block.eyebrow, block.text].filter(Boolean).join(' · '));
+    if (block.type === 'callout') return docTrim(block.title || block.text);
+    if (block.type === 'image') return docTrim(block.alt || block.caption || block.url);
+    if (block.type === 'embed') return docTrim(block.title || block.url);
+    if (Array.isArray(block.items)) {
+      const first = block.items[0] ? (block.items[0].title || block.items[0].question) : '';
+      return docTrim(first) + (block.items.length > 1 ? ' +' + (block.items.length - 1) : '');
+    }
+    return '';
   };
-  const safeDocHtml = html => {
-    const box = document.createElement('div'); box.innerHTML = html || '';
-    box.querySelectorAll('style,script,link,base,meta,form,input,textarea,select,iframe,object,embed').forEach(node => node.remove());
-    return box.innerHTML;
+
+  const docTools = (block, index, page) => {
+    const total = activeBlocks.length;
+    const classic = page.is_home && block.type === 'legacy_html' ? '<button type="button" class="wide" data-doc-act="classic">Classic builder</button>' : '';
+    return `<div class="aa-doc-tools" contenteditable="false"><span class="aa-doc-grip" draggable="true" title="Drag to reorder this section">⠿</span><span class="aa-doc-type">${index + 1} · ${esc(blockName(block.type))}</span><button type="button" data-doc-act="insert" title="Insert a section after this one" aria-label="Insert a section after this one">+</button><button type="button" data-doc-act="up" title="Move up (Alt+↑)" aria-label="Move section up"${index === 0 ? ' disabled' : ''}>↑</button><button type="button" data-doc-act="down" title="Move down (Alt+↓)" aria-label="Move section down"${index === total - 1 ? ' disabled' : ''}>↓</button><button type="button" data-doc-act="dup" title="Duplicate section" aria-label="Duplicate section">⧉</button><button type="button" class="del" data-doc-act="del" title="Remove section" aria-label="Remove section">×</button>${classic}</div>`;
   };
-  const docStats = () => {
-    const page = $('sbDocPage'); if (!page) return 0;
-    const clone = page.cloneNode(true);
-    clone.querySelectorAll('.sb-doc-block-tools,.sb-doc-page-footer,.sb-doc-note,.sb-doc-empty,.sb-doc-locked-empty,button,select,input,iframe,style,script').forEach(node => node.remove());
-    const text = (clone.textContent || '').replace(/\s+/g, ' ').trim();
-    return text ? text.split(' ').length : 0;
+
+  const docBlockBody = (block, index, page) => {
+    if (block.type === 'rich_text') return `<div class="aa-doc-html" data-doc-html contenteditable="true" spellcheck="true">${block.html || '<p><br></p>'}</div>`;
+    if (block.type === 'legacy_html') {
+      if (page.is_home) return `<div class="aa-doc-readonly">${renderBlockHtml(block)}</div><p class="aa-doc-inlinehint">Home page layout · the cards come from pages with “Show as a home page card”.</p>`;
+      return `<div class="aa-doc-html" data-doc-html contenteditable="true" spellcheck="true">${block.html || '<p><br></p>'}</div>`;
+    }
+    if (block.type === 'heading') {
+      const level = Number(block.level) === 3 ? 3 : 2;
+      return docPropTag('p', 'eyebrow', block.eyebrow, 'eyebrow', 'Optional small label') + docPropTag('h' + level, 'text', block.text, 'aa-doc-heading', 'Heading text');
+    }
+    if (block.type === 'callout') {
+      const tone = ['info', 'warning', 'success'].includes(block.tone) ? block.tone : 'info';
+      const link = block.link ? `<a href="${esc(safeUrl(block.link) || '#')}" ${'data-doc-prop="link_label"'} data-ph="Link label" contenteditable="true" spellcheck="true">${esc(block.link_label || 'Learn more')}</a>` : '<span class="aa-doc-inlinehint">Add a link address in the section settings.</span>';
+      return `<aside class="cms-callout ${tone}">${docPropTag('h3', 'title', block.title, '', 'Callout title')}${docPropTag('p', 'text', block.text, '', 'Callout text')}${link}</aside>`;
+    }
+    if (block.type === 'image') {
+      const src = safeUrl(block.url, true);
+      const media = src ? `<img src="${esc(src)}" alt="${esc(block.alt || '')}">` : '<div class="aa-doc-empty">No image yet · add an image address in the section settings.</div>';
+      return `<figure class="cms-image">${media}${docPropTag('figcaption', 'caption', block.caption, '', 'Add a caption')}</figure>`;
+    }
+    if (block.type === 'embed') {
+      return `<figure class="cms-embed"><div class="aa-doc-embed-card"><span class="aa-doc-embed-badge">Embedded content</span><strong>${esc(block.title || 'Embedded content')}</strong><code>${esc(block.url || 'No address set — add one in the section settings.')}</code><span class="aa-doc-embed-note">Embeds load on the published site, not inside this editor.</span></div>${docPropTag('figcaption', 'caption', block.caption, '', 'Add a caption')}</figure>`;
+    }
+    if (['links', 'cards', 'faq'].includes(block.type)) {
+      const faq = block.type === 'faq', cards = block.type === 'cards';
+      const items = Array.isArray(block.items) ? block.items : [];
+      const rows = items.map((item, i) => {
+        if (faq) return `<details class="cms-faq" open><summary ${'data-doc-item="' + i + '" data-doc-item-field="question"'} data-ph="Question" contenteditable="true" spellcheck="true">${esc(item.question || '')}</summary><div ${'data-doc-item="' + i + '" data-doc-item-field="answer"'} data-ph="Add an answer" contenteditable="true" spellcheck="true">${esc(item.answer || '')}</div></details>`;
+        const url = safeUrl(item.url);
+        const title = url
+          ? docItemTag('a', i, 'title', item.title, '', 'Item title', ` href="${esc(url)}"`)
+          : docItemTag('strong', i, 'title', item.title, '', 'Item title');
+        const desc = docItemTag('p', i, 'description', item.description, '', 'Add a description');
+        return cards ? `<article>${title}${desc}</article>` : `<li>${title}${desc}</li>`;
+      }).join('');
+      const body = faq ? rows : `<ul class="cms-links">${rows}</ul>`;
+      return `<section class="cms-list ${cards ? 'content-card-grid' : ''}">${docPropTag('h2', 'title', block.title, '', 'Section title')}${body || '<div class="aa-doc-empty">No items yet · add items in the section settings.</div>'}</section>`;
+    }
+    return '';
   };
-  const updateDocStats = () => {
-    const words = docStats(), label = words === 1 ? '1 word' : words + ' words';
-    ['sbDocWords', 'sbDocWordCount', 'sbDocReviewWords'].forEach(id => { const el = $(id); if (el) el.textContent = label; });
-    const state = $('sbDocSaveState');
-    if (state) { state.textContent = dirty ? 'Unsaved changes' : 'Saved'; state.classList.toggle('is-dirty', dirty); }
-    const selector = $('sbDocPageSelect');
-    if (selector && document.activeElement !== selector) selector.value = activeSlug || '';
+
+  const docPageHtml = (page, blocks) => {
+    const s = siteSettings();
+    const theme = Object.assign(defaultSettings().theme, s.theme || {});
+    const color = (value, fallback) => /^#[0-9a-f]{6}$/i.test(value || '') ? value : fallback;
+    const stylesHref = esc(new URL('styles.css', adminBase).href + '?v=20261117-5');
+    const meta = `<div class="aa-doc-meta"><h1 class="aa-doc-title" data-doc-meta="title" data-ph="Page title" contenteditable="true" spellcheck="true">${esc(page.title || '')}</h1>${`<p class="aa-doc-summary" data-doc-meta="summary" data-ph="Add a short description — it appears above the page and on cards" contenteditable="true" spellcheck="true">${esc(page.summary || '')}</p>`}</div>`;
+    const body = blocks.map((block, index) => `<div class="aa-doc-block" data-doc-block="${index}" data-doc-type="${esc(block.type)}">${docTools(block, index, page)}${docBlockBody(block, index, page)}</div>`).join('');
+    const addZone = '<div class="aa-doc-addzone" contenteditable="false"><button type="button" data-doc-act="add-end">+ Add a section</button><span>Text, heading, callout, links, cards, FAQ, image, or embed</span></div>';
+    const empty = !blocks.length ? '<div class="aa-doc-empty-page"><strong>This page is empty.</strong>Add the first section below, or paste text into a text section.</div>' : '';
+    const themeVars = `:root{--navy:${color(theme.navy, '#0a2240')};--navy2:${color(theme.navy, '#0a2240')};--blue:${color(theme.blue, '#00a0df')};--blueDark:${color(theme.blue, '#00a0df')};--gold:${color(theme.gold, '#c6b784')};--gray:${color(theme.gray, '#b1b1b1')};--page:${color(theme.page, '#f5f6f7')};--panel:${color(theme.panel, '#ffffff')};--line:#d9dde0;--muted:#5d6a74;--ink:#26323b}`;
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><base href="${esc(adminBase.href)}"><link rel="stylesheet" href="${stylesHref}"><style>${themeVars}${docFrameCss}</style><title>${esc(page.title || 'Page')}</title></head><body class="aa-doc-frame"><main id="main-content"><section class="detail-section internal-page aa-doc-page" data-doc-slug="${esc(page.slug)}">${meta}${empty}${body}${addZone}</section></main></body></html>`;
+  };
+
+  /* --- selection, inline editing, syncing ---------------------------- */
+  const docSaveSelection = () => {
+    const doc = docFrameDoc(); if (!doc) return;
+    const page = docPageEl(doc), selection = doc.getSelection();
+    if (!page || !selection || !selection.rangeCount) return;
+    const anchor = selection.anchorNode;
+    if (!anchor || !page.contains(anchor)) return;
+    try { docCaret = selection.getRangeAt(0).cloneRange(); } catch { docCaret = null; }
+  };
+  const docRestoreSelection = () => {
+    const doc = docFrameDoc(); if (!doc) return false;
+    const page = docPageEl(doc), selection = doc.getSelection();
+    if (!page || !selection) return false;
+    if (selection.rangeCount && page.contains(selection.anchorNode)) return true;
+    if (docCaret && docCaret.startContainer?.isConnected && page.contains(docCaret.startContainer)) {
+      try { selection.removeAllRanges(); selection.addRange(docCaret); return true; } catch { docCaret = null; }
+    }
+    return false;
+  };
+  const docElementField = (element, value) => {
+    const page = currentPage(); if (!page) return;
+    if (element.dataset.docMeta) { page[element.dataset.docMeta] = value; return; }
+    const wrap = element.closest('[data-doc-block]'); if (!wrap) return;
+    const block = activeBlocks[Number(wrap.dataset.docBlock)]; if (!block) return;
+    if (element.hasAttribute('data-doc-html')) { block.html = clean(element.innerHTML); return; }
+    if (element.hasAttribute('data-doc-prop')) { block[element.dataset.docProp] = value; return; }
+    if (element.hasAttribute('data-doc-item-field')) {
+      const index = Number(element.dataset.docItem);
+      if (!Array.isArray(block.items)) block.items = [];
+      block.items[index] = block.items[index] || {};
+      block.items[index][element.dataset.docItemField] = value;
+    }
+  };
+  const docApplyLiveEdit = element => {
+    if (!element) return;
+    docElementField(element, element.hasAttribute('data-doc-html') ? '' : docTrim(element.textContent));
   };
   const syncDocEdits = () => {
     if (!docMode) return;
-    const page = currentPage(); if (!page) return;
-    const title = $('sbDocTitle');
-    if (title) { const value = title.textContent.replace(/\s+/g, ' ').trim(); if (value) page.title = value; }
-    const summary = $('sbDocSummary');
-    if (summary) page.summary = summary.textContent.replace(/\s+/g, ' ').trim();
-    $('sbDocBody')?.querySelectorAll('[data-doc-editable="text"][data-doc-block]').forEach(el => {
-      const block = activeBlocks[Number(el.dataset.docBlock)];
-      if (block) block.html = clean(el.innerHTML);
+    const doc = docFrameDoc(); if (!doc) return;
+    doc.querySelectorAll('[data-doc-html]').forEach(element => {
+      const wrap = element.closest('[data-doc-block]');
+      const block = wrap ? activeBlocks[Number(wrap.dataset.docBlock)] : null;
+      if (block) block.html = clean(element.innerHTML);
     });
-    const pageName = $('sbDocPageName'); if (pageName) pageName.textContent = page.title || 'Untitled page';
-    const tabPage = $('sbDocTabPage'); if (tabPage) tabPage.textContent = page.title || 'this page';
   };
+
+  const docBlockFromSelection = () => {
+    const doc = docFrameDoc(), selection = doc?.getSelection();
+    const node = selection?.anchorNode;
+    const element = node?.nodeType === 1 ? node : node?.parentElement;
+    const wrap = element?.closest?.('[data-doc-block]');
+    return wrap ? Number(wrap.dataset.docBlock) : -1;
+  };
+
+  const docSnapshot = () => {
+    const page = currentPage() || {};
+    return { title: page.title || '', summary: page.summary || '', blocks: clone(activeBlocks) };
+  };
+  const docRecord = label => {
+    clearTimeout(docHistoryTimer);
+    const state = docSnapshot(), json = JSON.stringify(state);
+    if (docHistory.stack[docHistory.index] && docHistory.stack[docHistory.index].json === json) { docUpdateHistory(); return; }
+    docHistory.stack = docHistory.stack.slice(0, docHistory.index + 1);
+    docHistory.stack.push({ state, json, label });
+    if (docHistory.stack.length > 80) docHistory.stack.shift();
+    docHistory.index = docHistory.stack.length - 1;
+    docUpdateHistory();
+  };
+  const docResetHistory = () => {
+    docHistory = { stack: [], index: 0 };
+    docHistorySlug = activeSlug;
+    docRecord('Opened page');
+  };
+  const docScheduleRecord = () => { clearTimeout(docHistoryTimer); docHistoryTimer = setTimeout(() => docRecord('Edited text'), 700); };
+  const docUpdateHistory = () => {
+    const undo = $('sbDocUndo'), redo = $('sbDocRedo');
+    if (undo) {
+      undo.disabled = docHistory.index <= 0;
+      const label = docHistory.stack[docHistory.index]?.label;
+      undo.title = undo.disabled ? 'Nothing to undo' : 'Undo ' + label + ' (Ctrl+Z)';
+    }
+    if (redo) {
+      redo.disabled = docHistory.index >= docHistory.stack.length - 1;
+      const label = docHistory.stack[docHistory.index + 1]?.label;
+      redo.title = redo.disabled ? 'Nothing to redo' : 'Redo ' + label + ' (Ctrl+Shift+Z)';
+    }
+  };
+
+  /* --- rendering ---------------------------------------------------- */
+  const docRenderDocSelect = () => {
+    const select = $('sbDocPageSelect'); if (!select) return;
+    select.innerHTML = pages.map(page => `<option value="${esc(page.slug)}">${esc((page.published ? '' : '◌ ') + (page.parent_slug ? '— ' : '') + (page.title || page.slug))}</option>`).join('');
+    select.value = activeSlug || '';
+  };
+  const docRenderDocs = () => {
+    const box = $('sbDocDocs'); if (!box) return;
+    const term = docSearchTerm.trim().toLowerCase();
+    const rows = [];
+    const home = pages.find(page => page.is_home || page.slug === 'home');
+    if (home) rows.push({ page: home, depth: 0 });
+    pages.filter(page => !page.parent_slug && !page.is_home).sort(order).forEach(root => {
+      rows.push({ page: root, depth: 0 });
+      pages.filter(page => page.parent_slug === root.slug).sort(order).forEach(child => rows.push({ page: child, depth: 1 }));
+    });
+    pages.filter(page => page.parent_slug && !pages.some(candidate => candidate.slug === page.parent_slug)).forEach(page => rows.push({ page, depth: 0 }));
+    const shown = rows.filter(({ page }) => !term || ((page.title || '') + ' ' + (page.nav_label || '') + ' ' + page.slug).toLowerCase().includes(term));
+    box.innerHTML = shown.map(({ page, depth }) => `<button type="button" data-doc-open="${esc(page.slug)}" aria-current="${page.slug === activeSlug}"><span class="doc-dot${page.published ? '' : ' is-draft'}${depth ? ' is-child' : ''}"></span><span class="doc-label">${esc(page.title || page.slug)}</span></button>`).join('') || '<p class="doc-hint">No pages match that search.</p>';
+    const count = $('sbDocDocCount'); if (count) count.textContent = pages.length;
+  };
+  const docRenderOutline = () => {
+    const box = $('sbDocOutline'); if (!box) return;
+    const page = currentPage(); if (!page) { box.innerHTML = ''; return; }
+    const items = [`<button type="button" data-doc-goto="-1" aria-current="${docSelected === -1}"><span class="doc-num">T</span><span class="doc-copy"><strong>Page title</strong><small>${esc(docTrim(page.title || 'Untitled page'))}</small></span></button>`];
+    activeBlocks.forEach((block, index) => {
+      const snippet = docBlockSnippet(block) || 'Empty section';
+      items.push(`<button type="button" data-doc-goto="${index}" aria-current="${docSelected === index}"><span class="doc-num">${index + 1}</span><span class="doc-copy"><strong>${esc(blockName(block.type))}</strong><small>${esc(snippet.slice(0, 80))}</small></span></button>`);
+    });
+    box.innerHTML = items.join('');
+    const count = $('sbDocSectionCount'); if (count) count.textContent = activeBlocks.length;
+  };
+
+  const docItemsPanel = block => {
+    const items = Array.isArray(block.items) ? block.items : [];
+    const faq = block.type === 'faq';
+    const rows = items.map((item, index) => `
+      <div class="doc-item">
+        <div class="doc-item-head"><span>${faq ? 'Question' : 'Item'} ${index + 1}</span><span class="doc-item-btns"><button type="button" data-panel-item-up="${index}" title="Move up" aria-label="Move up"${index === 0 ? ' disabled' : ''}>↑</button><button type="button" data-panel-item-down="${index}" title="Move down" aria-label="Move down"${index === items.length - 1 ? ' disabled' : ''}>↓</button><button type="button" class="del" data-panel-item-remove="${index}" title="Remove item" aria-label="Remove item">×</button></span></div>
+        <label class="doc-field"><span>${faq ? 'Question' : 'Title'}</span><input data-panel-item="${index}" data-panel-item-field="${faq ? 'question' : 'title'}" value="${esc(faq ? item.question || '' : item.title || '')}"></label>
+        ${faq ? '' : `<label class="doc-field"><span>Link</span><input data-panel-item="${index}" data-panel-item-field="url" value="${esc(item.url || '')}" placeholder="https:// or #/page"></label>`}
+        <label class="doc-field"><span>${faq ? 'Answer' : 'Description'}</span><textarea rows="2" data-panel-item="${index}" data-panel-item-field="${faq ? 'answer' : 'description'}">${esc(faq ? item.answer || '' : item.description || '')}</textarea></label>
+      </div>`).join('');
+    return `<div class="doc-panel-section"><div class="doc-panel-section-head"><h4>${faq ? 'Questions' : 'Items'}</h4><span>${items.length}</span></div>${rows || '<p class="doc-hint">No items yet. Add the first one below.</p>'}<button type="button" class="doc-wide-btn" data-panel-add-item>+ Add ${faq ? 'a question' : 'an item'}</button></div>`;
+  };
+
+  const docRenderPanel = () => {
+    const box = $('sbDocPanel'); if (!box) return;
+    const page = currentPage(); if (!page) { box.innerHTML = ''; return; }
+    const block = docSelected >= 0 ? activeBlocks[docSelected] : null;
+    if (!block) {
+      box.innerHTML = `<div class="doc-panel-head"><p>Page</p><h3>${esc(page.title || 'Untitled page')}</h3></div><div class="doc-panel-body"><div class="doc-facts"><div><span>Route</span><strong>${esc(pageRoute(page))}</strong></div><div><span>Sections</span><strong>${activeBlocks.length}</strong></div><div><span>Status</span><strong>${page.published ? 'Published' : 'Draft'}</strong></div></div><p class="doc-hint">Click a section to change its settings, or type directly in the page. The title and summary are editable too.</p><button type="button" class="doc-wide-btn" data-doc-classic="page">Page settings in the classic builder</button><button type="button" class="doc-wide-btn" data-doc-classic="preview">Open the classic preview</button></div>`;
+      return;
+    }
+    let fields = '';
+    if (block.type === 'heading') {
+      fields = `<label class="doc-field"><span>Level</span><select data-panel-field="level"><option value="2"${Number(block.level) === 3 ? '' : ' selected'}>Section heading</option><option value="3"${Number(block.level) === 3 ? ' selected' : ''}>Subheading</option></select></label><label class="doc-field"><span>Eyebrow</span><input data-panel-field="eyebrow" value="${esc(block.eyebrow || '')}" placeholder="Optional small label"></label><p class="doc-hint">Edit the heading text directly in the page.</p>`;
+    } else if (block.type === 'callout') {
+      fields = `<label class="doc-field"><span>Style</span><select data-panel-field="tone">${[['info', 'Information'], ['warning', 'Warning'], ['success', 'Success']].map(([value, label]) => `<option value="${value}"${(block.tone || 'info') === value ? ' selected' : ''}>${label}</option>`).join('')}</select></label><label class="doc-field"><span>Link address</span><input data-panel-field="link" value="${esc(block.link || '')}" placeholder="https:// or #/page"></label><label class="doc-field"><span>Link label</span><input data-panel-field="link_label" value="${esc(block.link_label || '')}" placeholder="Learn more"></label>`;
+    } else if (block.type === 'image') {
+      fields = `<label class="doc-field"><span>Image address</span><input data-panel-field="url" value="${esc(block.url || '')}" placeholder="https://…"></label><label class="doc-field"><span>Alternative text</span><input data-panel-field="alt" value="${esc(block.alt || '')}" placeholder="Describe the image"></label><label class="doc-field"><span>Caption</span><input data-panel-field="caption" value="${esc(block.caption || '')}"></label><label class="doc-field"><span>Optional link</span><input data-panel-field="link" value="${esc(block.link || '')}" placeholder="https:// or #/page"></label>`;
+    } else if (block.type === 'embed') {
+      fields = `<label class="doc-field"><span>Embed address</span><input data-panel-field="url" value="${esc(block.url || '')}" placeholder="https://…"></label><label class="doc-field"><span>Accessible title</span><input data-panel-field="title" value="${esc(block.title || '')}"></label><label class="doc-field"><span>Height in pixels</span><input data-panel-field="height" data-panel-number="height" type="number" min="160" max="1600" value="${Number(block.height) || 480}"></label><label class="doc-field"><span>Caption</span><input data-panel-field="caption" value="${esc(block.caption || '')}"></label>`;
+    } else if (['links', 'cards', 'faq'].includes(block.type)) {
+      fields = `<label class="doc-field"><span>Section heading</span><input data-panel-field="title" value="${esc(block.title || '')}"></label>${docItemsPanel(block)}`;
+    } else if (block.type === 'legacy_html' && page.is_home) {
+      fields = '<p class="doc-hint">This is the home page layout. The cards come from pages marked “Show as a home page card”; the heading can be changed in the classic builder.</p><button type="button" class="doc-wide-btn" data-doc-classic="page">Open the classic builder</button>';
+    } else {
+      fields = '<p class="doc-hint">Type in the page to edit this text. Select words to make them bold, add a list, or link them.</p>';
+    }
+    box.innerHTML = `<div class="doc-panel-head"><p>Section ${docSelected + 1} of ${activeBlocks.length}</p><h3>${esc(blockName(block.type))}</h3></div><div class="doc-panel-body">${fields}<div class="doc-panel-actions"><button type="button" data-panel-move="-1"${docSelected === 0 ? ' disabled' : ''}>Move up</button><button type="button" data-panel-move="1"${docSelected === activeBlocks.length - 1 ? ' disabled' : ''}>Move down</button><button type="button" data-panel-dup>Duplicate</button><button type="button" class="danger" data-panel-del>Remove section</button></div></div>`;
+    docBindPanel();
+  };
+
+  const docBindPanel = () => {
+    const box = $('sbDocPanel'); if (!box) return;
+    const block = docSelected >= 0 ? activeBlocks[docSelected] : null;
+    box.querySelectorAll('[data-panel-field]').forEach(input => {
+      if (!block) return;
+      const key = input.dataset.panelField;
+      const apply = () => {
+        const raw = input.value;
+        block[key] = input.dataset.panelNumber === 'height' ? Math.max(160, Math.min(1600, Number(raw) || 480)) : key === 'level' ? (Number(raw) === 3 ? 3 : 2) : raw;
+        markDirty();
+      };
+      input.addEventListener('input', apply);
+      input.addEventListener('change', () => { syncDocEdits(); apply(); docRecord('Updated ' + key.replace(/_/g, ' ')); docRenderPage(); docScheduleOutline(); docUpdateStatus(); });
+    });
+    box.querySelectorAll('[data-panel-item-field]').forEach(input => {
+      if (!block) return;
+      const index = Number(input.dataset.panelItem), key = input.dataset.panelItemField;
+      const apply = () => {
+        if (!Array.isArray(block.items)) block.items = [];
+        block.items[index] = block.items[index] || {};
+        block.items[index][key] = input.value;
+        markDirty();
+      };
+      input.addEventListener('input', apply);
+      input.addEventListener('change', () => { syncDocEdits(); apply(); docRecord('Updated ' + (block.type === 'faq' ? 'a question' : 'an item')); docRenderPage(); docScheduleOutline(); });
+    });
+    box.querySelectorAll('[data-panel-add-item]').forEach(button => button.onclick = () => {
+      if (!block) return; syncDocEdits();
+      if (!Array.isArray(block.items)) block.items = [];
+      block.items.push(block.type === 'faq' ? { question: 'New question', answer: 'Add the answer.' } : { title: 'New item', url: '', description: '' });
+      markDirty(); docRecord('Added an item'); docRenderPage(); docRenderOutline(); docRenderPanel();
+    });
+    box.querySelectorAll('[data-panel-item-remove]').forEach(button => button.onclick = () => {
+      if (!block) return; syncDocEdits();
+      block.items.splice(Number(button.dataset.panelItemRemove), 1);
+      markDirty(); docRecord('Removed an item'); docRenderPage(); docRenderOutline(); docRenderPanel();
+    });
+    box.querySelectorAll('[data-panel-item-up],[data-panel-item-down]').forEach(button => button.onclick = () => {
+      if (!block) return; syncDocEdits();
+      const up = button.hasAttribute('data-panel-item-up');
+      const from = Number(up ? button.dataset.panelItemUp : button.dataset.panelItemDown);
+      const to = from + (up ? -1 : 1);
+      if (!block.items || to < 0 || to >= block.items.length) return;
+      const [item] = block.items.splice(from, 1);
+      block.items.splice(to, 0, item);
+      markDirty(); docRecord('Reordered items'); docRenderPage(); docRenderOutline(); docRenderPanel();
+    });
+    box.querySelector('[data-panel-move="-1"]')?.addEventListener('click', () => docMove(docSelected, docSelected - 1));
+    box.querySelector('[data-panel-move="1"]')?.addEventListener('click', () => docMove(docSelected, docSelected + 1));
+    box.querySelector('[data-panel-dup]')?.addEventListener('click', () => docDuplicate(docSelected));
+    box.querySelector('[data-panel-del]')?.addEventListener('click', () => docRemove(docSelected));
+  };
+
+  const docUpdateStatus = () => {
+    const page = currentPage(); if (!page) return;
+    let words = 0;
+    const doc = docFrameDoc();
+    const copy = docPageEl(doc)?.cloneNode(true);
+    if (copy) {
+      copy.querySelectorAll('.aa-doc-tools,.aa-doc-addzone,.aa-doc-inlinehint').forEach(node => node.remove());
+      words = docTrim(copy.textContent).split(' ').filter(Boolean).length;
+    }
+    const wordsEl = $('sbDocWords'); if (wordsEl) wordsEl.textContent = words === 1 ? '1 word' : words + ' words';
+    const selectionEl = $('sbDocSelection');
+    if (selectionEl) selectionEl.textContent = docSelected >= 0 && activeBlocks[docSelected] ? 'Section ' + (docSelected + 1) + ' of ' + activeBlocks.length + ' · ' + blockName(activeBlocks[docSelected].type) : 'No section selected';
+    const state = $('sbDocSaveState');
+    if (state) { state.textContent = dirty ? 'Unsaved changes' : 'All changes saved'; state.classList.toggle('is-dirty', dirty); }
+    const route = $('sbDocRoute'); if (route) route.textContent = pageRoute(page);
+  };
+
+  const docPaintSelection = () => {
+    const doc = docFrameDoc(); if (!doc) return;
+    doc.querySelectorAll('[data-doc-block]').forEach(wrap => {
+      const index = Number(wrap.dataset.docBlock);
+      wrap.classList.toggle('is-selected', index === docSelected);
+      wrap.classList.toggle('is-editing', !!wrap.querySelector(':focus'));
+    });
+  };
+  const docSetSelection = index => {
+    if (index >= activeBlocks.length) index = -1;
+    if (index === docSelected) { docPaintSelection(); docUpdateStatus(); return; }
+    docSelected = index;
+    docPaintSelection();
+    docRenderOutline();
+    docRenderPanel();
+    docUpdateStatus();
+  };
+
+  const docRenderChrome = () => {
+    docRenderDocSelect();
+    docRenderDocs();
+    docRenderOutline();
+    docRenderPanel();
+    docUpdateStatus();
+    docUpdateHistory();
+  };
+
+  const docScrollToBlock = (index, smooth = true) => {
+    const frame = $('sbDocFrame'), stage = $('sbDocStage'), doc = docFrameDoc();
+    if (!frame || !stage || !doc) return;
+    const element = doc.querySelector('[data-doc-block="' + index + '"]');
+    if (!element) return;
+    const top = stage.scrollTop + (frame.getBoundingClientRect().top - stage.getBoundingClientRect().top) + element.getBoundingClientRect().top - 96;
+    stage.scrollTo({ top: Math.max(0, top), behavior: smooth ? 'smooth' : 'auto' });
+  };
+  const docFocusBlock = index => {
+    const doc = docFrameDoc(); if (!doc) return;
+    const wrap = doc.querySelector('[data-doc-block="' + index + '"]');
+    if (!wrap) return;
+    const first = wrap.querySelector('[contenteditable="true"]');
+    if (!first) { docSetSelection(index); return; }
+    first.focus();
+    const selection = doc.getSelection();
+    if (selection && first.childNodes.length) {
+      const range = doc.createRange();
+      range.selectNodeContents(first);
+      range.collapse(false);
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+    docSetSelection(index);
+    docSaveSelection();
+  };
+
+  const docRenderPage = focusIndex => {
+    const page = currentPage(); if (!page) return;
+    const frame = $('sbDocFrame'), stage = $('sbDocStage');
+    if (!frame) return;
+    const scroll = stage ? stage.scrollTop : 0;
+    frame.onload = () => {
+      docWireFrame();
+      docMeasure();
+      docPaintSelection();
+      if (stage) stage.scrollTop = scroll;
+      docRefreshToolbar();
+      docUpdateStatus();
+      if (typeof focusIndex === 'number' && focusIndex >= 0) { docScrollToBlock(focusIndex, true); docFocusBlock(focusIndex); }
+    };
+    frame.srcdoc = docPageHtml(page, activeBlocks);
+  };
+
+  /* --- structural changes ------------------------------------------- */
+  const docInsert = (type, at) => {
+    if (!currentPage()) return;
+    syncDocEdits();
+    const index = Math.max(0, Math.min(typeof at === 'number' ? at : (docSelected >= 0 ? docSelected + 1 : activeBlocks.length), activeBlocks.length));
+    const block = blockDefaults(type);
+    if (type === 'heading') { block.text = 'Section heading'; block.level = 2; }
+    if (type === 'callout') { block.title = 'Important information'; block.text = 'Add the details readers need.'; }
+    if (['links', 'cards', 'faq'].includes(type)) block.items = [type === 'faq' ? { question: 'New question', answer: 'Add the answer.' } : { title: 'New item', url: '', description: '' }];
+    activeBlocks.splice(index, 0, block);
+    docSelected = index;
+    markDirty();
+    docRecord('Added ' + blockName(type));
+    docRenderPage(index);
+    docRenderOutline();
+    docRenderPanel();
+    docUpdateStatus();
+    docNotice(blockName(type) + ' added.');
+  };
+  const docRemove = index => {
+    if (!activeBlocks[index]) return;
+    syncDocEdits();
+    const name = blockName(activeBlocks[index].type);
+    activeBlocks.splice(index, 1);
+    docSelected = Math.min(index, activeBlocks.length - 1);
+    markDirty();
+    docRecord('Removed ' + name);
+    docRenderPage();
+    docRenderOutline();
+    docRenderPanel();
+    docUpdateStatus();
+    docNotice(name + ' removed. Press Ctrl+Z to undo.');
+  };
+  const docDuplicate = index => {
+    if (!activeBlocks[index]) return;
+    syncDocEdits();
+    const copy = clone(activeBlocks[index]);
+    activeBlocks.splice(index + 1, 0, copy);
+    docSelected = index + 1;
+    markDirty();
+    docRecord('Duplicated ' + blockName(copy.type));
+    docRenderPage(docSelected);
+    docRenderOutline();
+    docRenderPanel();
+    docUpdateStatus();
+    docNotice('Section duplicated.');
+  };
+  const docMove = (from, to) => {
+    if (!activeBlocks[from] || from === to || to < 0 || to >= activeBlocks.length) return;
+    syncDocEdits();
+    const name = blockName(activeBlocks[from].type);
+    const [block] = activeBlocks.splice(from, 1);
+    const target = Math.max(0, Math.min(to, activeBlocks.length));
+    activeBlocks.splice(target, 0, block);
+    docSelected = target;
+    markDirty();
+    docRecord('Moved ' + name);
+    docRenderPage(target);
+    docRenderOutline();
+    docRenderPanel();
+    docUpdateStatus();
+  };
+  const docRestoreState = message => {
+    const entry = docHistory.stack[docHistory.index], page = currentPage();
+    if (!entry || !page) return;
+    page.title = entry.state.title;
+    page.summary = entry.state.summary;
+    activeBlocks = clone(entry.state.blocks);
+    if (docSelected >= activeBlocks.length) docSelected = activeBlocks.length - 1;
+    dirty = true;
+    markDirty();
+    docRenderPage();
+    docRenderOutline();
+    docRenderPanel();
+    docUpdateStatus();
+    docUpdateHistory();
+    docNotice(message);
+  };
+  const docUndo = () => {
+    if (docHistory.index <= 0) { docNotice('Nothing to undo.', true); return; }
+    const label = docHistory.stack[docHistory.index]?.label || 'change';
+    docHistory.index -= 1;
+    docRestoreState('Undid ' + label + '.');
+  };
+  const docRedo = () => {
+    if (docHistory.index >= docHistory.stack.length - 1) { docNotice('Nothing to redo.', true); return; }
+    docHistory.index += 1;
+    docRestoreState('Redid ' + (docHistory.stack[docHistory.index]?.label || 'change') + '.');
+  };
+  const docBlockAction = action => {
+    if (docSelected < 0) { docNotice('Select a section first.', true); return; }
+    if (action === 'up') docMove(docSelected, docSelected - 1);
+    else if (action === 'down') docMove(docSelected, docSelected + 1);
+    else if (action === 'duplicate') docDuplicate(docSelected);
+    else if (action === 'delete') docRemove(docSelected);
+  };
+
+  /* --- formatting --------------------------------------------------- */
+  const docCommandLabel = command => ({ bold: 'Bold', italic: 'Italic', underline: 'Underline', strikeThrough: 'Strikethrough', insertUnorderedList: 'Bulleted list', insertOrderedList: 'Numbered list', justifyLeft: 'Left alignment', justifyCenter: 'Center alignment', justifyRight: 'Right alignment', justifyFull: 'Justified text', removeFormat: 'Cleared formatting', unlink: 'Removed the link', foreColor: 'Text color', formatBlock: 'Text style', createLink: 'Link' }[command] || 'Formatting');
   const docExec = (command, value = null) => {
-    if (!restoreDocRange()) { setDocNotice('Place the cursor in a text section first.', true); return; }
-    try { document.execCommand('styleWithCSS', false, true); document.execCommand(command, false, value); }
-    catch (error) { setDocNotice(error.message || 'That formatting command is not available.', true); return; }
-    syncDocEdits(); markDirty(); saveDocRange(); updateDocStats(); refreshDocToolbar();
-  };
-  const docApplyInline = (property, value) => {
-    if (!restoreDocRange()) { setDocNotice('Place the cursor in a text section first.', true); return; }
-    const selection = window.getSelection();
-    if (!selection?.rangeCount || selection.isCollapsed) { setDocNotice('Select some text first.', true); return; }
-    const range = selection.getRangeAt(0);
-    const nodeEl = node => node?.nodeType === 1 ? node : node?.parentElement;
-    const startSection = nodeEl(range.startContainer)?.closest('[data-doc-editable]');
-    const endSection = nodeEl(range.endContainer)?.closest('[data-doc-editable]');
-    if (!startSection || startSection !== endSection) { setDocNotice('Select text inside one section at a time.', true); return; }
+    const doc = docFrameDoc(); if (!doc) return;
+    if (!docRestoreSelection()) { docNotice('Click in the page text first, then format it.', true); return; }
     try {
-      const span = document.createElement('span'); span.style[property] = value;
-      span.appendChild(range.extractContents()); range.insertNode(span);
-      selection.removeAllRanges(); const next = document.createRange(); next.selectNodeContents(span); selection.addRange(next); docRange = next.cloneRange();
-    } catch (error) { setDocNotice(error.message || 'Could not apply that formatting.', true); return; }
-    syncDocEdits(); markDirty(); updateDocStats(); refreshDocToolbar();
+      doc.execCommand('styleWithCSS', false, true);
+      doc.execCommand(command, false, value);
+    } catch { docNotice('That formatting is not available here.', true); return; }
+    syncDocEdits();
+    markDirty();
+    docRecord(docCommandLabel(command));
+    docRefreshToolbar();
+    docMeasure();
+    docScheduleOutline();
+    docUpdateStatus();
+    docSaveSelection();
   };
-  const docLink = () => {
-    if (!restoreDocRange()) { setDocNotice('Place the cursor in a text section first.', true); return; }
-    const selection = window.getSelection(), text = selection?.toString().trim();
-    if (!text) { setDocNotice('Select the text you want to link first.', true); return; }
-    const href = window.prompt('Link destination (https://, mailto:, tel:, or #/page)', 'https://');
-    if (!href) return;
-    const safe = cleanUrl(href, true);
-    if (!safe) { setDocNotice('Use an http(s), mailto:, tel:, or #/ link.', true); return; }
-    if (!restoreDocRange()) return;
-    try { document.execCommand('createLink', false, safe); } catch (error) { setDocNotice(error.message || 'Could not insert the link.', true); return; }
-    syncDocEdits(); markDirty(); saveDocRange(); updateDocStats();
-  };
-  const refreshDocToolbar = () => {
-    const state = command => { try { return document.queryCommandState(command); } catch { return false; } };
-    document.querySelectorAll('[data-doc-cmd="bold"],[data-doc-cmd="italic"],[data-doc-cmd="underline"]').forEach(button => {
-      button.classList.toggle('is-active', state(button.dataset.docCmd));
+  const docRefreshToolbar = () => {
+    const doc = docFrameDoc(), editor = $('sbDocEditor');
+    if (!editor) return;
+    const state = name => { try { return doc ? doc.queryCommandState(name) : false; } catch { return false; } };
+    editor.querySelectorAll('[data-doc-command]').forEach(button => {
+      const command = button.dataset.docCommand;
+      if (['bold', 'italic', 'underline', 'strikeThrough'].includes(command)) button.classList.toggle('is-active', state(command));
     });
     const aligns = { left: 'justifyLeft', center: 'justifyCenter', right: 'justifyRight', justify: 'justifyFull' };
-    document.querySelectorAll('[data-doc-align]').forEach(button => button.classList.toggle('is-active', state(aligns[button.dataset.docAlign])));
-    document.querySelectorAll('[data-doc-list]').forEach(button => button.classList.toggle('is-active', state(button.dataset.docList === 'ordered' ? 'insertOrderedList' : 'insertUnorderedList')));
+    editor.querySelectorAll('[data-doc-align]').forEach(button => button.classList.toggle('is-active', state(aligns[button.dataset.docAlign])));
+    editor.querySelectorAll('[data-doc-list]').forEach(button => button.classList.toggle('is-active', state(button.dataset.docList === 'ordered' ? 'insertOrderedList' : 'insertUnorderedList')));
     const style = $('sbDocStyle');
     if (style) {
-      let block = ''; try { block = String(document.queryCommandValue('formatBlock') || '').toLowerCase().replace(/[<>]/g, ''); } catch {}
-      if (['p', 'h1', 'h2', 'h3'].includes(block)) style.value = block;
+      let block = '';
+      try { block = String(doc?.queryCommandValue('formatBlock') || '').toLowerCase().replace(/[<>]/g, ''); } catch {}
+      if (['p', 'h2', 'h3'].includes(block)) style.value = block;
+    }
+    docUpdateHistory();
+  };
+  const docCommand = command => {
+    if (command === 'undo') return docUndo();
+    if (command === 'redo') return docRedo();
+    docExec(command);
+  };
+
+  /* --- dialog and insert menu --------------------------------------- */
+  const docOpenDialog = (title, fields, submitLabel = 'Apply') => new Promise(resolve => {
+    const dialog = $('sbDocDialog'); if (!dialog) { resolve(null); return; }
+    docDialogResolve = resolve;
+    $('sbDocDialogTitle').textContent = title;
+    $('sbDocDialogApply').textContent = submitLabel;
+    $('sbDocDialogFields').innerHTML = fields.map((field, index) => `<label class="doc-field"><span>${esc(field.label)}</span><input data-dialog-field="${esc(field.key)}" type="${field.type || 'text'}" value="${esc(field.value || '')}" placeholder="${esc(field.placeholder || '')}"${index === 0 ? ' autofocus' : ''}></label>`).join('');
+    dialog.hidden = false;
+    requestAnimationFrame(() => { const input = dialog.querySelector('input'); if (input) { input.focus(); input.select(); } });
+  });
+  const docCloseDialog = result => {
+    const dialog = $('sbDocDialog'); if (dialog) dialog.hidden = true;
+    const resolve = docDialogResolve;
+    docDialogResolve = null;
+    if (resolve) resolve(result || null);
+  };
+  const docLink = async () => {
+    const doc = docFrameDoc(); if (!doc) return;
+    docRestoreSelection();
+    const selection = doc.getSelection();
+    if (!selection || !selection.rangeCount || !selection.toString().trim()) { docNotice('Select the words you want to link, then press Ctrl+K.', true); return; }
+    docSaveSelection();
+    const values = await docOpenDialog('Add a link', [{ key: 'href', label: 'Link address', value: 'https://', placeholder: 'https://, mailto:, tel:, or #/page' }], 'Add link');
+    if (!values) return;
+    const safe = cleanUrl(values.href, true);
+    if (!safe) { docNotice('Use an https://, mailto:, tel:, or #/page address.', true); return; }
+    if (!docRestoreSelection()) { docNotice('Select the words again, then add the link.', true); return; }
+    try { doc.execCommand('styleWithCSS', false, true); doc.execCommand('createLink', false, safe); } catch { docNotice('Could not add that link.', true); return; }
+    syncDocEdits(); markDirty(); docRecord('Added a link'); docRefreshToolbar(); docMeasure(); docScheduleOutline();
+    docNotice('Link added.');
+  };
+
+  const docCloseInsertMenu = () => {
+    const menu = $('sbDocInsertMenu'); if (menu) menu.hidden = true;
+    $('sbDocInsertBtn')?.setAttribute('aria-expanded', 'false');
+  };
+  const docShowInsertMenu = (anchor, at) => {
+    const menu = $('sbDocInsertMenu'); if (!menu || !anchor) return;
+    docInsertAt = at;
+    menu.innerHTML = '<p>Insert a section</p>' + blockPalette.map(([type, label]) => `<button type="button" role="menuitem" data-doc-insert="${type}">${esc(label)}</button>`).join('');
+    menu.hidden = false;
+    const rect = anchor.getBoundingClientRect();
+    menu.style.top = Math.max(8, Math.min(window.innerHeight - menu.offsetHeight - 10, rect.bottom + 6)) + 'px';
+    menu.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - menu.offsetWidth - 12)) + 'px';
+    $('sbDocInsertBtn')?.setAttribute('aria-expanded', 'true');
+  };
+  const docToggleInsertMenu = () => {
+    const menu = $('sbDocInsertMenu');
+    if (menu && !menu.hidden) { docCloseInsertMenu(); return; }
+    docShowInsertMenu($('sbDocInsertBtn'), docSelected >= 0 ? docSelected + 1 : activeBlocks.length);
+  };
+
+  const docCloseFrameMenus = () => { const doc = docFrameDoc(); doc?.querySelectorAll('.aa-doc-menu').forEach(menu => menu.remove()); };
+  const docOpenFrameMenu = (anchor, at) => {
+    const doc = docFrameDoc(); if (!doc || !anchor) return;
+    docCloseFrameMenus();
+    const menu = doc.createElement('div');
+    menu.className = 'aa-doc-menu';
+    menu.setAttribute('contenteditable', 'false');
+    menu.innerHTML = '<p>Insert a section</p>' + blockPalette.map(([type, label]) => '<button type="button" data-doc-menu-insert="' + type + '">' + esc(label) + '</button>').join('');
+    doc.body.appendChild(menu);
+    const rect = anchor.getBoundingClientRect();
+    const width = menu.offsetWidth || 274;
+    const left = Math.max(8, Math.min(rect.left - 30, doc.documentElement.clientWidth - width - 12));
+    let top = rect.bottom + 6;
+    if (top + menu.offsetHeight + 10 > doc.body.scrollHeight) top = Math.max(8, rect.top - menu.offsetHeight - 6);
+    menu.style.left = left + 'px';
+    menu.style.top = top + 'px';
+    menu.querySelectorAll('[data-doc-menu-insert]').forEach(button => {
+      button.addEventListener('click', event => {
+        event.preventDefault();
+        event.stopPropagation();
+        const type = button.dataset.docMenuInsert;
+        docCloseFrameMenus();
+        docInsert(type, at);
+      });
+    });
+    setTimeout(() => doc.addEventListener('click', event => { if (!event.target.closest('.aa-doc-menu')) docCloseFrameMenus(); }, { once: true }), 0);
+  };
+
+  /* --- iframe wiring ------------------------------------------------ */
+  const docWireFrame = () => {
+    const doc = docFrameDoc(); if (!doc || !doc.body) return;
+    doc.body.classList.add('aa-doc-frame');
+
+    doc.addEventListener('click', event => {
+      const target = event.target.nodeType === 1 ? event.target : event.target.parentElement;
+      if (!target) return;
+      const action = target.closest('[data-doc-act]');
+      if (action) {
+        event.preventDefault();
+        event.stopPropagation();
+        const wrap = action.closest('[data-doc-block]');
+        const index = wrap ? Number(wrap.dataset.docBlock) : -1;
+        if (action.dataset.docAct === 'add-end') { docOpenFrameMenu(action, activeBlocks.length); return; }
+        if (action.dataset.docAct === 'insert') { docOpenFrameMenu(action, index + 1); return; }
+        if (action.dataset.docAct === 'up') { docMove(index, index - 1); return; }
+        if (action.dataset.docAct === 'down') { docMove(index, index + 1); return; }
+        if (action.dataset.docAct === 'dup') { docDuplicate(index); return; }
+        if (action.dataset.docAct === 'del') { docRemove(index); return; }
+        if (action.dataset.docAct === 'classic') { syncDocEdits(); closeDocumentEditor(); selectBlock(-1); return; }
+        return;
+      }
+      if (target.closest('.aa-doc-menu')) return;
+      if (target.closest('a')) event.preventDefault();
+      const wrap = target.closest('[data-doc-block]');
+      if (wrap) { docSetSelection(Number(wrap.dataset.docBlock)); docSaveSelection(); return; }
+      docSetSelection(-1);
+    }, true);
+
+    doc.addEventListener('input', event => {
+      const element = event.target.closest?.('[contenteditable="true"]');
+      if (!element) return;
+      docApplyLiveEdit(element);
+      markDirty();
+      docScheduleRecord();
+      docUpdateStatus();
+      docScheduleOutline();
+      docMeasureSoon();
+    }, true);
+
+    doc.addEventListener('keydown', docFrameKeydown);
+    doc.addEventListener('selectionchange', () => {
+      docSaveSelection();
+      const index = docBlockFromSelection();
+      if (index !== docSelected) docSetSelection(index);
+      docPaintSelection();
+      docRefreshToolbar();
+    });
+    doc.addEventListener('mouseup', docSaveSelection);
+    doc.addEventListener('keyup', docSaveSelection);
+
+    doc.addEventListener('dragstart', event => {
+      const grip = event.target.closest?.('.aa-doc-grip');
+      if (!grip) return;
+      const wrap = grip.closest('[data-doc-block]');
+      docDragFrom = wrap ? Number(wrap.dataset.docBlock) : -1;
+      wrap?.classList.add('is-dragging');
+      if (event.dataTransfer) { event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', String(docDragFrom)); }
+    });
+    doc.addEventListener('dragend', () => {
+      docDragFrom = -1;
+      doc.querySelectorAll('.is-dragging,.is-over').forEach(node => node.classList.remove('is-dragging', 'is-over'));
+    });
+    doc.addEventListener('dragover', event => {
+      if (docDragFrom < 0) return;
+      const wrap = event.target.closest?.('[data-doc-block]');
+      if (!wrap) return;
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+      doc.querySelectorAll('.is-over').forEach(node => node.classList.remove('is-over'));
+      wrap.classList.add('is-over');
+    });
+    doc.addEventListener('dragleave', event => {
+      const wrap = event.target.closest?.('[data-doc-block]');
+      wrap?.classList.remove('is-over');
+    });
+    doc.addEventListener('drop', event => {
+      if (docDragFrom < 0) return;
+      const wrap = event.target.closest?.('[data-doc-block]');
+      if (!wrap) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const from = docDragFrom;
+      const rect = wrap.getBoundingClientRect();
+      const after = event.clientY > rect.top + rect.height / 2;
+      let to = Number(wrap.dataset.docBlock) + (after ? 1 : 0);
+      if (from < to) to -= 1;
+      docDragFrom = -1;
+      doc.querySelectorAll('.is-dragging,.is-over').forEach(node => node.classList.remove('is-dragging', 'is-over'));
+      docMove(from, to);
+    });
+
+    doc.querySelectorAll('img').forEach(image => image.addEventListener('load', docMeasure));
+    docMeasure();
+  };
+
+  const docFrameKeydown = event => {
+    const mod = event.ctrlKey || event.metaKey;
+    const key = event.key.toLowerCase();
+    if (mod && key === 's') { event.preventDefault(); saveDocument(false); return; }
+    if (mod && key === 'k') { event.preventDefault(); docLink(); return; }
+    if (mod && key === 'z' && !event.shiftKey) { event.preventDefault(); docUndo(); return; }
+    if (mod && (key === 'y' || (key === 'z' && event.shiftKey))) { event.preventDefault(); docRedo(); return; }
+    if (mod && event.shiftKey && key === 'd') { event.preventDefault(); if (docSelected >= 0) docDuplicate(docSelected); return; }
+    if (event.altKey && (key === 'arrowup' || key === 'arrowdown')) {
+      event.preventDefault();
+      const index = docSelected >= 0 ? docSelected : docBlockFromSelection();
+      if (index < 0) return;
+      if (key === 'arrowup') { if (index > 0) docSelected = index; docMove(index, index - 1); }
+      else { if (index < activeBlocks.length - 1) docSelected = index; docMove(index, index + 1); }
+      return;
+    }
+    if (key === 'escape') {
+      event.preventDefault();
+      if (docFrameDoc()?.querySelector('.aa-doc-menu')) { docCloseFrameMenus(); return; }
+      closeDocumentEditor();
     }
   };
+
+  /* --- lifecycle ---------------------------------------------------- */
   const renderDocumentEditor = () => {
     if (!docMode) return;
-    const page = currentPage(); if (!page) { closeDocumentEditor(); return; }
-    const canvas = $('sbDocCanvas'), scroll = canvas?.scrollTop || 0;
-    const title = $('sbDocTitle'), summary = $('sbDocSummary');
-    if (title) title.textContent = page.title || '';
-    if (summary) summary.textContent = page.summary || '';
-    const body = $('sbDocBody'); if (!body) return;
-    const isUnsafe = html => /<(iframe|style|script|object|embed)\b/i.test(html || '');
-    const editableFor = block => ['legacy_html', 'rich_text'].includes(block.type) && !(page.is_home && block.type === 'legacy_html') && !isUnsafe(renderBlockHtml(block));
-    const hasEditable = activeBlocks.some(editableFor);
-    const items = [];
-    if (page.is_home) items.push('<div class="sb-doc-note">Home cards are generated from the page list. The title and summary above are editable here; use the classic builder to change card settings.</div>');
-    activeBlocks.forEach((block, index) => {
-      const html = renderBlockHtml(block), editable = editableFor(block);
-      const tools = `<div class="sb-doc-block-tools"><span>${esc(blockName(block.type))} · section ${index + 1}</span><button type="button" data-doc-classic="${index}">${editable ? 'Classic tools' : 'Edit in classic builder'}</button></div>`;
-      items.push(`<section class="sb-doc-block${editable ? '' : ' is-locked'}" data-doc-block="${index}">${tools}<div class="sb-doc-content"${editable ? ' data-doc-editable="text" contenteditable="true" spellcheck="true"' : ''}>${editable ? (html || '<p><br></p>') : (safeDocHtml(html) || '<p class="sb-doc-locked-empty">This visual section has no preview. Use the classic builder to edit it.</p>')}</div></section>`);
-    });
-    if (!activeBlocks.length) items.push('<div class="sb-doc-empty"><strong>This page is empty.</strong><p>Add a text section to start writing, or use the classic builder to add cards, images, or embeds.</p><button type="button" data-doc-insert="text">Add text section</button></div>');
-    else if (!hasEditable) items.push('<div class="sb-doc-note">This page uses visual sections only. Use “Add text section” in the Insert tab, or edit a section in the classic builder.</div>');
-    body.innerHTML = items.join('');
-    const selector = $('sbDocPageSelect');
-    if (selector) {
-      selector.innerHTML = pages.map(item => `<option value="${esc(item.slug)}"${item.slug === activeSlug ? ' selected' : ''}>${esc((item.published ? '' : '◌ ') + (item.parent_slug ? '— ' : '') + (item.title || item.slug))}</option>`).join('');
-      selector.value = activeSlug || '';
-    }
-    const pageName = $('sbDocPageName'); if (pageName) pageName.textContent = page.title || 'Untitled page';
-    const tabPage = $('sbDocTabPage'); if (tabPage) tabPage.textContent = page.title || 'this page';
-    body.querySelectorAll('[data-doc-editable="text"]').forEach(el => {
-      el.addEventListener('input', () => { syncDocEdits(); markDirty(); updateDocStats(); });
-      el.addEventListener('focus', saveDocRange);
-      el.addEventListener('mouseup', saveDocRange);
-      el.addEventListener('keyup', saveDocRange);
-    });
-    if (canvas) requestAnimationFrame(() => { canvas.scrollTop = scroll; });
-    updateDocStats(); refreshDocToolbar();
+    const page = currentPage();
+    if (!page) { closeDocumentEditor(); return; }
+    if (docHistorySlug !== activeSlug || !docHistory.stack.length) docResetHistory();
+    docRenderChrome();
+    docRenderPage();
   };
   const openDocumentEditor = () => {
-    if (!currentPage() || settingsMode) { const meta = $('sbPageMeta'); if (meta) meta.textContent = 'Choose a page before opening the document editor.'; return; }
-    syncInlineEdits(); docMode = true; docRange = null;
+    if (!currentPage() || settingsMode) { status('Choose a page before opening the document editor.', true); return; }
+    syncInlineEdits();
+    docMode = true;
+    docSelected = -1;
+    docCaret = null;
+    docSearchTerm = '';
+    const search = $('sbDocSearch'); if (search) search.value = '';
     document.body.classList.add('sb-doc-mode');
-    const editor = $('sbDocEditor'); if (editor) { editor.hidden = false; editor.removeAttribute('aria-hidden'); }
-    setDocNotice(''); renderDocumentEditor();
-    requestAnimationFrame(() => $('sbDocTitle')?.focus());
+    const editor = $('sbDocEditor');
+    if (editor) { editor.hidden = false; editor.removeAttribute('aria-hidden'); }
+    docResetHistory();
+    docRenderChrome();
+    docRenderPage();
+    docCloseInsertMenu();
+    docCloseDialog(null);
+    docNotice('');
   };
   const closeDocumentEditor = () => {
     if (!docMode) return;
-    syncDocEdits(); docMode = false; docRange = null;
+    syncDocEdits();
+    docMode = false;
+    docCaret = null;
+    docCloseFrameMenus();
+    docCloseInsertMenu();
+    docCloseDialog(null);
     document.body.classList.remove('sb-doc-mode');
-    const editor = $('sbDocEditor'); if (editor) { editor.hidden = true; editor.setAttribute('aria-hidden', 'true'); }
-    renderPreview(); renderInspector(); updatePageHead();
+    const editor = $('sbDocEditor');
+    if (editor) { editor.hidden = true; editor.setAttribute('aria-hidden', 'true'); }
+    renderPreview();
+    renderInspector();
+    updatePageHead();
   };
   const saveDocument = async publish => {
     if (!currentPage()) return;
     syncDocEdits();
-    const state = $('sbDocSaveState'); if (state) { state.textContent = publish ? 'Publishing…' : 'Saving…'; state.classList.remove('is-dirty'); }
+    const state = $('sbDocSaveState');
+    if (state) { state.textContent = publish ? 'Publishing…' : 'Saving…'; state.classList.remove('is-dirty'); }
     await savePage(publish);
     if (!docMode) return;
-    const notice = $('sbDocNotice'); if (notice) notice.textContent = $('sbStatus')?.textContent || '';
-    updateDocStats();
+    docNotice($('sbStatus')?.textContent || '');
+    docUpdateStatus();
   };
-  const addDocTextSection = () => {
-    if (!currentPage()) return;
-    syncDocEdits(); activeBlocks.push(blockDefaults('rich_text')); selectedBlock = activeBlocks.length - 1;
-    markDirty(); renderDocumentEditor();
-    requestAnimationFrame(() => { const blocks = $('sbDocBody')?.querySelectorAll('[data-doc-editable="text"]'); blocks?.[blocks.length - 1]?.focus(); });
+
+  const docGlobalKeydown = event => {
+    if (!docMode) return;
+    const dialog = $('sbDocDialog');
+    if (dialog && !dialog.hidden) {
+      if (event.key === 'Escape') { event.preventDefault(); docCloseDialog(null); }
+      return;
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      const menu = $('sbDocInsertMenu');
+      if (menu && !menu.hidden) { docCloseInsertMenu(); return; }
+      closeDocumentEditor();
+      return;
+    }
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName || '')) return;
+    const mod = event.ctrlKey || event.metaKey;
+    const key = event.key.toLowerCase();
+    if (mod && key === 's') { event.preventDefault(); saveDocument(false); return; }
+    if (mod && key === 'z' && !event.shiftKey) { event.preventDefault(); docUndo(); return; }
+    if (mod && (key === 'y' || (key === 'z' && event.shiftKey))) { event.preventDefault(); docRedo(); return; }
+    if (mod && key === 'k') { event.preventDefault(); docLink(); return; }
   };
-  const docKeydown = event => {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') { event.preventDefault(); saveDocument(false); }
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); docLink(); }
-  };
+
   const wireDocEditor = () => {
-    if (docToolbarWired) return; docToolbarWired = true;
+    if (docToolbarWired) return;
+    docToolbarWired = true;
     const editor = $('sbDocEditor'); if (!editor) return;
     editor.addEventListener('mousedown', event => {
-      const control = event.target.closest('button,select,input,label');
-      if (!control) return;
-      saveDocRange();
-      if (control.tagName === 'BUTTON') event.preventDefault();
+      if (event.target.closest('select,input,textarea')) return;
+      if (event.target.closest('button')) event.preventDefault();
     });
     editor.addEventListener('click', event => {
-      const tab = event.target.closest('[data-doc-tab]');
-      if (tab) {
-        editor.querySelectorAll('[data-doc-tab]').forEach(item => { const active = item === tab; item.classList.toggle('active', active); item.setAttribute('aria-selected', String(active)); });
-        editor.querySelectorAll('[data-doc-ribbon]').forEach(ribbon => { ribbon.hidden = ribbon.dataset.docRibbon !== tab.dataset.docTab; });
-        return;
-      }
-      const anchor = event.target.closest('.sb-doc-page a');
-      if (anchor) { event.preventDefault(); setDocNotice('Links stay inactive while editing. Use the public site to follow them.'); return; }
-      const classic = event.target.closest('[data-doc-classic]');
-      if (classic) { syncDocEdits(); closeDocumentEditor(); selectBlock(Number(classic.dataset.docClassic)); return; }
-      const insert = event.target.closest('[data-doc-insert]');
-      if (insert?.dataset.docInsert === 'text') { addDocTextSection(); return; }
-      if (event.target.closest('[data-doc-link]')) { docLink(); return; }
+      const command = event.target.closest('[data-doc-command]');
+      if (command) { docCommand(command.dataset.docCommand); return; }
       const align = event.target.closest('[data-doc-align]');
-      if (align) { const map = { left: 'justifyLeft', center: 'justifyCenter', right: 'justifyRight', justify: 'justifyFull' }; docExec(map[align.dataset.docAlign]); return; }
+      if (align) { docExec({ left: 'justifyLeft', center: 'justifyCenter', right: 'justifyRight', justify: 'justifyFull' }[align.dataset.docAlign]); return; }
       const list = event.target.closest('[data-doc-list]');
       if (list) { docExec(list.dataset.docList === 'ordered' ? 'insertOrderedList' : 'insertUnorderedList'); return; }
-      const command = event.target.closest('[data-doc-cmd]');
-      if (command) { docExec(command.dataset.docCmd); return; }
+      if (event.target.closest('[data-doc-link]')) { docLink(); return; }
+      const color = event.target.closest('[data-doc-color]');
+      if (color) { docExec('foreColor', color.dataset.docColor); return; }
+      const blockAction = event.target.closest('[data-doc-block-action]');
+      if (blockAction) { docBlockAction(blockAction.dataset.docBlockAction); return; }
+      if (event.target.closest('#sbDocInsertBtn')) { docToggleInsertMenu(); return; }
+      const insert = event.target.closest('[data-doc-insert]');
+      if (insert) { docInsert(insert.dataset.docInsert, docInsertAt); docCloseInsertMenu(); return; }
+      if (event.target.closest('#sbDocAddSection')) { docShowInsertMenu($('sbDocAddSection'), activeBlocks.length); return; }
+      const open = event.target.closest('[data-doc-open]');
+      if (open) { if (open.dataset.docOpen !== activeSlug) navigateTo(open.dataset.docOpen); return; }
+      const goto = event.target.closest('[data-doc-goto]');
+      if (goto) {
+        const index = Number(goto.dataset.docGoto);
+        docSetSelection(index);
+        if (index >= 0) docScrollToBlock(index, true);
+        else $('sbDocStage')?.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const classic = event.target.closest('[data-doc-classic]');
+      if (classic) {
+        const target = classic.dataset.docClassic;
+        syncDocEdits();
+        closeDocumentEditor();
+        if (target === 'page') selectBlock(-1);
+        return;
+      }
+      if (event.target.closest('#sbDocDialogCancel')) { docCloseDialog(null); return; }
     });
-    $('sbDocStyle')?.addEventListener('change', event => docExec('formatBlock', event.target.value));
-    $('sbDocFont')?.addEventListener('change', event => docApplyInline('fontFamily', event.target.value));
-    $('sbDocSize')?.addEventListener('change', event => docApplyInline('fontSize', event.target.value + 'px'));
-    $('sbDocColor')?.addEventListener('input', event => docApplyInline('color', event.target.value));
-    ['sbDocTitle', 'sbDocSummary'].forEach(id => {
-      const el = $(id); if (!el) return;
-      el.addEventListener('input', () => { syncDocEdits(); markDirty(); updateDocStats(); });
-      el.addEventListener('focus', saveDocRange); el.addEventListener('mouseup', saveDocRange);
+    $('sbDocStyle')?.addEventListener('change', event => { docExec('formatBlock', '<' + event.target.value + '>'); docFrameWin()?.focus(); });
+    $('sbDocSearch')?.addEventListener('input', event => { docSearchTerm = event.target.value || ''; docRenderDocs(); });
+    $('sbDocDialogForm')?.addEventListener('submit', event => {
+      event.preventDefault();
+      const values = {};
+      event.currentTarget.querySelectorAll('[data-dialog-field]').forEach(input => { values[input.dataset.dialogField] = input.value.trim(); });
+      docCloseDialog(values);
     });
-    editor.addEventListener('keydown', docKeydown);
-    document.addEventListener('selectionchange', () => { if (!docMode) return; saveDocRange(); refreshDocToolbar(); });
+    document.addEventListener('keydown', docGlobalKeydown);
+    document.addEventListener('click', event => {
+      if (!event.target.closest('#sbDocInsertMenu') && !event.target.closest('#sbDocInsertBtn')) docCloseInsertMenu();
+    });
   };
+
 
   const moveBlockTo = (from, to) => {
     if (from === to || !activeBlocks[from]) return;
@@ -1368,8 +2183,7 @@
   };
 
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && docMode) { event.preventDefault(); closeDocumentEditor(); return; }
-    if (event.key === 'Escape' && document.body.classList.contains('sb-fullscreen')) { event.preventDefault(); toggleFullscreen(); }
+    if (event.key === 'Escape' && !docMode && document.body.classList.contains('sb-fullscreen')) { event.preventDefault(); toggleFullscreen(); }
   });
 
   window.AA_SiteBuilder = {
