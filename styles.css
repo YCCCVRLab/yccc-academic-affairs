@@ -269,6 +269,7 @@ body{letter-spacing:.012em}
 .aa-route-page .route-shell{display:grid}
 .route-content{display:none}
 .route-content.is-current{display:block}
+.aa-scroll-sections .brightspace-main>.route-content.is-current+.route-content.is-current{margin-top:36px;padding-top:34px;border-top:1px solid var(--line)}
 .route-home-content{display:block}
 .page-welcome-wrap{width:100%}
 .page-welcome-wrap .landing-welcome{width:100%;margin:0;padding:28px 30px;box-sizing:border-box}

@@ -42,7 +42,7 @@
     hero_eyebrow: 'York County Community College', hero_title: 'Academic Affairs',
     hero_description: 'Faculty resources, teaching support, academic information, forms, policies, and professional learning.',
     hero_image_url: '', logo_url: 'https://www.nsnsports.net/wp-content/uploads/MascotLogoStack.png',
-    theme: { navy: '#0a2240', blue: '#00a0df', gold: '#c6b784', gray: '#b1b1b1', page: '#f5f6f7', panel: '#ffffff', banner_variant: 'clean', hide_banner: false, compact_banner: false, hide_banner_college_name: false, hide_banner_logo: false, hide_banner_title: false, home_cards_minimal: false, home_cards_colorless: false, hide_home_nav: false, show_page_sidebar: true, show_link_columns: true, show_module_cards: true, scrollbar_track: '#0a2240', scrollbar_thumb: '#c6b784', scrollbar_thumb_hover: '#d8c993', scrollbar_transparent_track: false },
+    theme: { navy: '#0a2240', blue: '#00a0df', gold: '#c6b784', gray: '#b1b1b1', page: '#f5f6f7', panel: '#ffffff', banner_variant: 'clean', hide_banner: false, compact_banner: false, hide_banner_college_name: false, hide_banner_logo: false, hide_banner_title: false, home_cards_minimal: false, home_cards_colorless: false, hide_home_nav: false, show_page_sidebar: true, show_link_columns: true, show_module_cards: true, scroll_sections: true, scrollbar_track: '#0a2240', scrollbar_thumb: '#c6b784', scrollbar_thumb_hover: '#d8c993', scrollbar_transparent_track: false },
     footer_name: 'York County Community College', footer_label: 'Academic Affairs',
     footer_links: [
       { label: 'YCCC Home', url: 'https://www.yccc.edu/' },
@@ -178,6 +178,7 @@
             </div>
             <label class="doc-switch"><span>Document</span><select id="sbDocPageSelect"></select></label>
             <div class="doc-bar-actions">
+              <button type="button" class="doc-btn ghost" id="sbDocHistoryOpen" title="See and restore earlier saved versions">Version history</button>
               <span class="doc-state" id="sbDocSaveState">Saved</span>
               <button type="button" class="doc-btn" id="sbDocSaveDraft">Save draft</button>
               <button type="button" class="doc-btn primary" id="sbDocPublish">Publish</button>
@@ -198,13 +199,11 @@
                 <button type="button" id="sbDocUndo" data-doc-command="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
                 <button type="button" id="sbDocRedo" data-doc-command="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button>
               </div>
-              <span class="doc-group-label">History</span>
             </div>
             <div class="doc-group">
               <div class="doc-row">
                 <label class="doc-select"><span>Style</span><select id="sbDocStyle" aria-label="Paragraph style"><option value="p">Normal text</option><option value="h2">Heading</option><option value="h3">Subheading</option></select></label>
               </div>
-              <span class="doc-group-label">Text style</span>
             </div>
             <div class="doc-group">
               <div class="doc-row">
@@ -219,20 +218,18 @@
                   <button type="button" class="doc-swatch" data-doc-color="#26323b" style="background:#26323b" title="Dark text" aria-label="Dark text"></button>
                 </span>
               </div>
-              <span class="doc-group-label">Format</span>
             </div>
             <div class="doc-group">
               <div class="doc-row">
-                <button type="button" data-doc-align="left" title="Align left" aria-label="Align left">⇤</button>
-                <button type="button" data-doc-align="center" title="Center" aria-label="Center">↔</button>
-                <button type="button" data-doc-align="right" title="Align right" aria-label="Align right">⇥</button>
+                <button type="button" data-doc-align="left" title="Align left" aria-label="Align left">Left</button>
+                <button type="button" data-doc-align="center" title="Center" aria-label="Center">Center</button>
+                <button type="button" data-doc-align="right" title="Align right" aria-label="Align right">Right</button>
                 <button type="button" data-doc-list="unordered" title="Bulleted list" aria-label="Bulleted list">•</button>
                 <button type="button" data-doc-list="ordered" title="Numbered list" aria-label="Numbered list">1.</button>
                 <button type="button" data-doc-link title="Add a link (Ctrl+K)">Link</button>
-                <button type="button" data-doc-command="unlink" title="Remove the link" aria-label="Unlink">Unlink</button>
-                <button type="button" data-doc-command="removeFormat" title="Clear formatting">Clear</button>
+                <button type="button" data-doc-command="unlink" title="Remove the link" aria-label="Remove the link">Remove link</button>
+                <button type="button" data-doc-command="removeFormat" title="Clear formatting">Clear formatting</button>
               </div>
-              <span class="doc-group-label">Paragraph</span>
             </div>
             <div class="doc-group">
               <div class="doc-row">
@@ -240,9 +237,9 @@
                 <button type="button" data-doc-block-action="up" title="Move section up (Alt+↑)" aria-label="Move section up">↑</button>
                 <button type="button" data-doc-block-action="down" title="Move section down (Alt+↓)" aria-label="Move section down">↓</button>
                 <button type="button" data-doc-block-action="duplicate" title="Duplicate section" aria-label="Duplicate section">⧉</button>
+                <button type="button" data-doc-block-action="move" title="Move this section to another page">Move to…</button>
                 <button type="button" data-doc-block-action="delete" title="Remove section" aria-label="Remove section">Remove</button>
               </div>
-              <span class="doc-group-label">Sections</span>
             </div>
           </div>
             <div class="doc-ribbon-panel" data-doc-tab-panel="insert" hidden>${docInsertRibbon()}</div>
@@ -290,6 +287,22 @@
               </div>
             </form>
           </div>
+          <div class="doc-history" id="sbDocHistoryView" hidden role="dialog" aria-modal="true" aria-labelledby="sbDocHistoryTitle">
+            <div class="doc-history-card">
+              <header class="doc-history-head">
+                <div><h3 id="sbDocHistoryTitle">Version history</h3><p id="sbDocHistoryMeta">Saved versions of this page, newest first.</p></div>
+                <button type="button" class="doc-history-close" id="sbDocHistoryClose" aria-label="Close version history">×</button>
+              </header>
+              <div class="doc-history-list" id="sbDocHistoryList"></div>
+              <footer class="doc-history-foot">
+                <p id="sbDocHistoryHint">Choose a version to restore it.</p>
+                <div class="doc-history-actions">
+                  <button type="button" class="doc-btn ghost-dark" id="sbDocHistoryCancel">Close</button>
+                  <button type="button" class="doc-btn primary-dark" id="sbDocHistoryRestore" disabled>Restore this version</button>
+                </div>
+              </footer>
+            </div>
+          </div>
         </div>
       </div>`;
     $('sbViewSite').onclick = () => window.open(new URL('index.html', adminBase).href, '_blank', 'noopener');
@@ -311,6 +324,11 @@
     $('sbDocClose').onclick = closeDocumentEditor;
     $('sbDocSaveDraft').onclick = () => saveDocument(false);
     $('sbDocPublish').onclick = () => saveDocument(true);
+    $('sbDocHistoryOpen').onclick = docOpenVersions;
+    $('sbDocHistoryClose').onclick = docCloseVersions;
+    $('sbDocHistoryCancel').onclick = docCloseVersions;
+    $('sbDocHistoryRestore').onclick = docRestorePickedVersion;
+    $('sbDocHistoryView').addEventListener('click', event => { if (event.target === event.currentTarget) docCloseVersions(); });
     $('sbDocPageSelect').onchange = event => {
       if (!docMode) return;
       const slug = event.target.value;
@@ -627,6 +645,10 @@
   let docInsertAt = null;
   let docSearchTerm = '';
   let docHistorySlug = null;
+  let docVersions = [];
+  let docVersionPick = null;
+  let docFocusLink = -1;
+  let docTouchedPages = new Set();
   let docRegion = '';
   let docCardSlug = '';
   let docSideSlug = '';
@@ -641,6 +663,46 @@
   const docPageEl = doc => doc?.querySelector('.aa-doc-page') || doc?.querySelector('#main-content') || null;
   const docTheme = () => Object.assign(defaultSettings().theme, siteSettings().theme || {});
   const docPageBySlug = slug => pages.find(page => page.slug === slug) || null;
+  const docLinkedPage = url => {
+    const slug = routeFromHref(url);
+    return slug ? (docPageBySlug(slug) || (slug === 'home' ? pages.find(page => page.is_home) || null : null)) : null;
+  };
+  const docOpenLinked = url => {
+    const raw = String(url || '').trim();
+    const target = docLinkedPage(raw);
+    if (target) {
+      if (target.slug === activeSlug) { docSelectRegion(''); docNotice('You are already editing “' + (target.title || target.slug) + '”.'); return; }
+      const wasDirty = dirty;
+      syncDocEdits();
+      navigateTo(target.slug);
+      docSetTab('page');
+      docSelectRegion('');
+      if (wasDirty) markDirty();
+      docNotice('Now editing “' + (target.title || target.slug) + '”.');
+      return;
+    }
+    const href = safeUrl(raw);
+    if (!href) { docNotice('Add a link address first.', true); return; }
+    window.open(href, '_blank', 'noopener');
+    docNotice('Opened the link in a new tab.');
+  };
+  const docJumpButton = url => {
+    const raw = String(url || '').trim();
+    if (!raw) return '';
+    const page = docLinkedPage(raw);
+    const here = page && page.slug === activeSlug;
+    const label = page ? 'Edit' : 'Open';
+    const title = page ? 'Edit the page this link opens' : 'Open this link in a new tab';
+    return `<button type="button" class="doc-jump" data-doc-open-link="${esc(raw)}" title="${esc(title)}" aria-label="${esc(title)}"${here ? ' disabled' : ''}>${label}</button>`;
+  };
+  const docWideLinkButton = url => {
+    const raw = String(url || '').trim();
+    if (!raw) return '';
+    const page = docLinkedPage(raw);
+    const here = page && page.slug === activeSlug;
+    const label = page ? (here ? 'You are editing this page' : 'Edit “' + (page.title || page.slug) + '”') : 'Open the link in a new tab';
+    return `<button type="button" class="doc-wide-btn" data-doc-open-link="${esc(raw)}"${here ? ' disabled' : ''}>${esc(label)}</button>`;
+  };
   const docRootSlug = page => page.parent_slug || page.slug;
   const docSettingTag = (tag, key, value, className, placeholder) =>
     `<${tag}${className ? ` class="${className}"` : ''} data-doc-setting="${key}" data-ph="${esc(placeholder || 'Write something…')}" contenteditable="true" spellcheck="true">${esc(value || '')}</${tag}>`;
@@ -751,7 +813,9 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
 .aa-doc-embed-card code{color:#5d6a74;font-size:11px;word-break:break-all}
 .aa-doc-embed-note{color:#8794a0;font-size:11px}
 .aa-doc-readonly{pointer-events:none}
-.aa-doc-menu{position:absolute;z-index:60;display:grid;grid-template-columns:1fr 1fr;gap:5px;width:274px;padding:8px;border:1px solid #cfd9df;border-radius:8px;background:#fff;box-shadow:0 14px 34px rgba(10,34,64,.24);font:12px Arial,sans-serif}
+.aa-doc-html iframe,.aa-doc-html video{pointer-events:none}
+.aa-doc-html details>summary{cursor:pointer}
+.aa-doc-menu{position:fixed;z-index:60;display:grid;grid-template-columns:1fr 1fr;gap:5px;width:274px;padding:8px;border:1px solid #cfd9df;border-radius:8px;background:#fff;box-shadow:0 14px 34px rgba(10,34,64,.24);font:12px Arial,sans-serif}
 .aa-doc-menu p{grid-column:1/-1;margin:0 0 2px;color:#8794a0;font:800 10px Arial,sans-serif;letter-spacing:.5px;text-transform:uppercase}
 .aa-doc-menu button{padding:8px;border:1px solid #e3e9ec;border-radius:5px;background:#fbfcfd;color:#26323b;font:700 12px Arial,sans-serif;text-align:left;cursor:pointer}
 .aa-doc-menu button:hover{border-color:#00a0df;background:#eef8fc;color:#0a2240}
@@ -786,8 +850,8 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
 
   const docTools = (block, index, page) => {
     const total = activeBlocks.length;
-    const classic = page.is_home && block.type === 'legacy_html' ? '<button type="button" class="wide" data-doc-act="classic">Classic builder</button>' : '';
-    return `<div class="aa-doc-tools" contenteditable="false"><span class="aa-doc-grip" draggable="true" title="Drag to reorder this section">⠿</span><span class="aa-doc-type">${index + 1} · ${esc(blockName(block.type))}</span><button type="button" data-doc-act="insert" title="Insert a section after this one" aria-label="Insert a section after this one">+</button><button type="button" data-doc-act="up" title="Move up (Alt+↑)" aria-label="Move section up"${index === 0 ? ' disabled' : ''}>↑</button><button type="button" data-doc-act="down" title="Move down (Alt+↓)" aria-label="Move section down"${index === total - 1 ? ' disabled' : ''}>↓</button><button type="button" data-doc-act="dup" title="Duplicate section" aria-label="Duplicate section">⧉</button><button type="button" class="del" data-doc-act="del" title="Remove section" aria-label="Remove section">×</button>${classic}</div>`;
+
+    return `<div class="aa-doc-tools" contenteditable="false"><span class="aa-doc-grip" draggable="true" title="Drag to reorder this section">⠿</span><span class="aa-doc-type">${index + 1} · ${esc(blockName(block.type))}</span><button type="button" data-doc-act="insert" title="Insert a section after this one" aria-label="Insert a section after this one">+</button><button type="button" data-doc-act="up" title="Move up (Alt+↑)" aria-label="Move section up"${index === 0 ? ' disabled' : ''}>↑</button><button type="button" data-doc-act="down" title="Move down (Alt+↓)" aria-label="Move section down"${index === total - 1 ? ' disabled' : ''}>↓</button><button type="button" data-doc-act="dup" title="Duplicate section" aria-label="Duplicate section">⧉</button><button type="button" class="del" data-doc-act="del" title="Remove section" aria-label="Remove section">×</button></div>`;
   };
 
   const docBlockBody = (block, index, page) => {
@@ -834,7 +898,6 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
   const docInsertRibbon = () => `
     <div class="doc-group doc-group-gallery">
       <div class="doc-gallery">${[['rich_text', 'Text', '¶'], ['heading', 'Heading', 'H'], ['callout', 'Callout', '!'], ['links', 'Link list', '≡'], ['cards', 'Card grid', '▦'], ['faq', 'FAQ', '?'], ['image', 'Image', '▣'], ['embed', 'Embed', '▶']].map(([type, label, mark]) => `<button type="button" class="doc-gallery-btn" data-doc-insert="${type}"><span class="doc-gallery-mark" aria-hidden="true">${mark}</span>${esc(label)}</button>`).join('')}</div>
-      <span class="doc-group-label">Sections</span>
     </div>
     <div class="doc-group">
       <div class="doc-row">
@@ -842,17 +905,14 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
         <button type="button" data-doc-pageaction="newchild">New page in this section</button>
         <button type="button" data-doc-pageaction="new">New top-level page</button>
       </div>
-      <span class="doc-group-label">Pages and links</span>
     </div>`;
 
   const docDesignRibbon = () => `
     <div class="doc-group doc-group-gallery">
       <div class="doc-variant-row" role="radiogroup" aria-label="Banner design">${bannerVariants.map(v => `<button type="button" class="doc-variant" data-doc-variant="${v.value}" aria-pressed="false" title="${esc(v.label)} · ${esc(v.note)}"><span class="doc-variant-thumb doc-variant-${v.value}"${bannerThumbStyle(v.value)}>${bannerThumb(v.value)}</span><small>${esc(v.label)}</small></button>`).join('')}</div>
-      <span class="doc-group-label">Banner style</span>
     </div>
     <div class="doc-group">
-      <div class="doc-color-row">${[['navy', 'Navy'], ['blue', 'Blue'], ['gold', 'Gold'], ['page', 'Page'], ['panel', 'Panel']].map(([key, label]) => `<label class="doc-color"><input type="color" data-doc-theme-color="${key}" aria-label="${label} color"><span>${label}</span></label>`).join('')}</div>
-      <span class="doc-group-label">Theme colors</span>
+      <div class="doc-color-row">${[['navy', 'Navy'], ['blue', 'Blue'], ['gold', 'Gold'], ['gray', 'Gray'], ['page', 'Page'], ['panel', 'Panel']].map(([key, label]) => `<label class="doc-color"><input type="color" data-doc-theme-color="${key}" aria-label="${label} color"><span>${label}</span></label>`).join('')}</div>
     </div>
     <div class="doc-group">
       <div class="doc-row doc-toggle-row">
@@ -861,13 +921,12 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
         <button type="button" data-doc-toggle="home_cards_minimal" aria-pressed="false">Short cards</button>
         <button type="button" data-doc-toggle="home_cards_colorless" aria-pressed="false">Plain cards</button>
         <button type="button" data-doc-toggle="show_page_sidebar" aria-pressed="false">Page sidebar</button>
+        <button type="button" data-doc-toggle="scroll_sections" aria-pressed="true">Scroll all pages</button>
         <button type="button" data-doc-toggle="hide_banner" aria-pressed="false">Hide banner</button>
       </div>
-      <span class="doc-group-label">Site style</span>
     </div>
     <div class="doc-group">
-      <div class="doc-row"><button type="button" data-doc-design-more>All design settings</button></div>
-      <span class="doc-group-label">More</span>
+      <div class="doc-row"><button type="button" data-doc-site-settings>Site settings</button></div>
     </div>`;
 
   const docPageRibbon = () => `
@@ -875,7 +934,6 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
       <div class="doc-field-inline"><label for="sbDocPageTitle">Page title</label><input id="sbDocPageTitle" data-doc-pageinput="title" autocomplete="off"></div>
       <div class="doc-field-inline wide"><label for="sbDocPageSummary">Short description</label><input id="sbDocPageSummary" data-doc-pageinput="summary" autocomplete="off"></div>
       <div class="doc-field-inline"><label for="sbDocPageNav">Navigation label</label><input id="sbDocPageNav" data-doc-pageinput="nav_label" autocomplete="off"></div>
-      <span class="doc-group-label">Page text</span>
     </div>
     <div class="doc-group">
       <div class="doc-row doc-toggle-row">
@@ -885,16 +943,15 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
         <button type="button" data-doc-toggle="show_page_sidebar" aria-pressed="true">Page sidebar</button>
         <button type="button" data-doc-toggle="hide_banner" aria-pressed="false">Hide banner</button>
       </div>
-      <span class="doc-group-label">Show on</span>
     </div>
     <div class="doc-group">
       <div class="doc-row">
         <button type="button" data-doc-pageaction="up" title="Move this page earlier">↑</button>
         <button type="button" data-doc-pageaction="down" title="Move this page later">↓</button>
         <button type="button" data-doc-pageaction="new">+ New page</button>
+        <button type="button" data-doc-site-settings>Site settings</button>
         <button type="button" data-doc-pageaction="delete">Delete page</button>
       </div>
-      <span class="doc-group-label">Page order</span>
     </div>`;
 
   const docHeaderMarkup = page => {
@@ -1075,7 +1132,8 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
   const docSettingsOf = () => { const copy = clone(siteSettings()); delete copy.updated_at; delete copy.updated_by; return copy; };
   const docSnapshot = () => {
     const page = currentPage() || {};
-    return { title: page.title || '', summary: page.summary || '', blocks: clone(activeBlocks), pages: pages.map(docPageMetaOf), settings: docSettingsOf() };
+    const touched = [...docTouchedPages].filter(slug => slug !== activeSlug).map(slug => ({ slug, blocks: clone(docPageBySlug(slug)?.blocks || []) }));
+    return { title: page.title || '', summary: page.summary || '', blocks: clone(activeBlocks), pages: pages.map(docPageMetaOf), touched, settings: docSettingsOf() };
   };
   const docRecord = label => {
     clearTimeout(docHistoryTimer);
@@ -1104,6 +1162,84 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
       redo.disabled = docHistory.index >= docHistory.stack.length - 1;
       const label = docHistory.stack[docHistory.index + 1]?.label;
       redo.title = redo.disabled ? 'Nothing to redo' : 'Redo ' + label + ' (Ctrl+Shift+Z)';
+    }
+  };
+
+  /* --- saved version history ---------------------------------------- */
+  const docVersionAction = action => ({ baseline: 'First saved version', create: 'Created the page', draft: 'Saved a draft', publish: 'Published', settings: 'Saved site settings', delete: 'Deleted the page', reorder: 'Reordered pages', restore: 'Restored a version', undo: 'Undid a change' }[action] || 'Saved');
+  const docRenderVersions = () => {
+    const list = $('sbDocHistoryList'); if (!list) return;
+    const meta = $('sbDocHistoryMeta');
+    if (meta) meta.textContent = 'Saved versions of “' + (currentPage()?.title || activeSlug || 'this page') + '”, newest first.';
+    if (!docVersions.length) {
+      list.innerHTML = '<p class="doc-history-empty">No saved versions yet. Save or publish this page once, and it will show up here.</p>';
+      const empty = $('sbDocHistoryRestore'); if (empty) empty.disabled = true;
+      const hint = $('sbDocHistoryHint'); if (hint) hint.textContent = 'Choose a version to restore it.';
+      return;
+    }
+    list.innerHTML = docVersions.map((row, index) => {
+      const snapshot = row.snapshot || {};
+      const sections = Array.isArray(snapshot.blocks) ? snapshot.blocks.length : null;
+      const when = new Date(row.created_at);
+      const day = isNaN(when) ? 'Unknown date' : when.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+      const time = isNaN(when) ? '' : when.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      const who = String(row.actor_email || '').split('@')[0] || 'Someone';
+      const detail = [who, sections === null ? '' : sections + ' section' + (sections === 1 ? '' : 's'), snapshot.published ? 'published' : 'draft'].filter(Boolean).join(' · ');
+      return `<button type="button" class="doc-history-row${index === docVersionPick ? ' is-picked' : ''}" data-history-row="${index}" aria-current="${index === docVersionPick}"><span class="doc-history-when"><strong>${esc(day)}</strong><span>${esc(time)}</span></span><span class="doc-history-what"><strong>${esc(docVersionAction(row.action))}</strong><span>${esc(detail)}</span></span>${index === 0 ? '<span class="doc-history-badge">Current</span>' : ''}</button>`;
+    }).join('');
+    const picked = docVersionPick !== null ? docVersions[docVersionPick] : null;
+    const restore = $('sbDocHistoryRestore');
+    if (restore) restore.disabled = !picked || docVersionPick === 0;
+    const hint = $('sbDocHistoryHint');
+    if (hint) hint.textContent = !picked ? 'Choose a version to restore it.' : docVersionPick === 0 ? 'This is the version saved most recently.' : 'Restoring brings this version back; the newer versions stay in this list.';
+    list.querySelectorAll('[data-history-row]').forEach(button => button.addEventListener('click', () => {
+      docVersionPick = Number(button.dataset.historyRow);
+      docRenderVersions();
+      $('sbDocHistoryList')?.querySelector('[data-history-row="' + docVersionPick + '"]')?.scrollIntoView({ block: 'nearest' });
+    }));
+  };
+  const docLoadVersions = async () => {
+    const list = $('sbDocHistoryList');
+    if (list) list.innerHTML = '<p class="doc-history-empty">Loading saved versions…</p>';
+    const busy = $('sbDocHistoryRestore'); if (busy) busy.disabled = true;
+    try {
+      const { data, error } = await sb.from('aa_site_revisions').select('id,action,snapshot,actor_email,created_at').eq('entity_type', 'page').eq('entity_id', activeSlug).order('created_at', { ascending: false }).limit(100);
+      if (error) throw error;
+      docVersions = data || [];
+      docVersionPick = docVersions.length ? 0 : null;
+      docRenderVersions();
+    } catch (error) {
+      console.warn('Version history is unavailable', error);
+      docVersions = []; docVersionPick = null;
+      if (list) list.innerHTML = '<p class="doc-history-empty">Version history is not available yet. Apply the latest Supabase migration, then reload this page.</p>';
+    }
+  };
+  const docCloseVersions = () => {
+    const view = $('sbDocHistoryView'); if (view) view.hidden = true;
+    docVersions = []; docVersionPick = null;
+  };
+  const docOpenVersions = () => {
+    const view = $('sbDocHistoryView'); if (!view) return;
+    docVersionPick = null;
+    view.hidden = false;
+    docLoadVersions();
+    setTimeout(() => $('sbDocHistoryClose')?.focus(), 0);
+  };
+  const docRestorePickedVersion = async () => {
+    const row = docVersionPick !== null ? docVersions[docVersionPick] : null;
+    if (!row) return;
+    if (dirty && !confirm('You have unsaved changes. Restore this version and lose them?')) return;
+    const button = $('sbDocHistoryRestore'), label = button?.textContent;
+    if (button) { button.disabled = true; button.textContent = 'Restoring…'; }
+    const done = await restoreRevision(row, { target: { type: 'page', id: activeSlug, label: currentPage()?.title || activeSlug }, skipConfirm: true, skipSidePanel: true });
+    if (button) { button.textContent = label || 'Restore this version'; button.disabled = !docVersionPick || docVersionPick === 0; }
+    if (done) {
+      docCloseVersions();
+      docResetHistory();
+      docCaptureBase();
+      docNotice('Restored the version from ' + formatWhen(row.created_at) + '.');
+    } else {
+      docNotice('Could not restore that version.', true);
     }
   };
 
@@ -1149,7 +1285,7 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     const faq = block.type === 'faq';
     const rows = items.map((item, index) => `
       <div class="doc-item">
-        <div class="doc-item-head"><span>${faq ? 'Question' : 'Item'} ${index + 1}</span><span class="doc-item-btns"><button type="button" data-panel-item-up="${index}" title="Move up" aria-label="Move up"${index === 0 ? ' disabled' : ''}>↑</button><button type="button" data-panel-item-down="${index}" title="Move down" aria-label="Move down"${index === items.length - 1 ? ' disabled' : ''}>↓</button><button type="button" class="del" data-panel-item-remove="${index}" title="Remove item" aria-label="Remove item">×</button></span></div>
+        <div class="doc-item-head"><span>${faq ? 'Question' : 'Item'} ${index + 1}</span><span class="doc-item-btns">${docJumpButton(item.url)}<button type="button" data-panel-item-up="${index}" title="Move up" aria-label="Move up"${index === 0 ? ' disabled' : ''}>↑</button><button type="button" data-panel-item-down="${index}" title="Move down" aria-label="Move down"${index === items.length - 1 ? ' disabled' : ''}>↓</button><button type="button" class="del" data-panel-item-remove="${index}" title="Remove item" aria-label="Remove item">×</button></span></div>
         <label class="doc-field"><span>${faq ? 'Question' : 'Title'}</span><input data-panel-item="${index}" data-panel-item-field="${faq ? 'question' : 'title'}" value="${esc(faq ? item.question || '' : item.title || '')}"></label>
         ${faq ? '' : `<label class="doc-field"><span>Link</span><input data-panel-item="${index}" data-panel-item-field="url" value="${esc(item.url || '')}" placeholder="https:// or #/page"></label>`}
         <label class="doc-field"><span>${faq ? 'Answer' : 'Description'}</span><textarea rows="2" data-panel-item="${index}" data-panel-item-field="${faq ? 'answer' : 'description'}">${esc(faq ? item.answer || '' : item.description || '')}</textarea></label>
@@ -1157,9 +1293,101 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     return `<div class="doc-panel-section"><div class="doc-panel-section-head"><h4>${faq ? 'Questions' : 'Items'}</h4><span>${items.length}</span></div>${rows || '<p class="doc-hint">No items yet. Add the first one below.</p>'}<button type="button" class="doc-wide-btn" data-panel-add-item>+ Add ${faq ? 'a question' : 'an item'}</button></div>`;
   };
 
+  const docPagePanel = box => {
+    const page = currentPage(); if (!page) return;
+    const home = page.is_home === true;
+    const parents = pages.filter(candidate => !candidate.is_home && !candidate.parent_slug && candidate.slug !== page.slug).sort(order);
+    const links = Array.isArray(page.home_links) ? page.home_links : [];
+    const accent = ['navy', 'blue', 'gold', 'gray'].includes(page.accent) ? page.accent : 'navy';
+    const layout = ['standard', 'landing', 'article', 'directory'].includes(page.content_type) ? page.content_type : 'standard';
+    const linkRows = links.map((item, index) => `<div class="doc-item"><div class="doc-item-head"><span>Quick link ${index + 1}</span><span class="doc-item-btns">${docJumpButton(item.url)}<button type="button" class="del" data-page-link-remove="${index}" title="Remove this link" aria-label="Remove this link">×</button></span></div><label class="doc-field"><span>Label</span><input data-page-link-label="${index}" value="${esc(item.label || '')}"></label><label class="doc-field"><span>Link address</span><input data-page-link-url="${index}" value="${esc(item.url || '')}" placeholder="https:// or #/page"></label></div>`).join('');
+    box.innerHTML = `${docPanelHead('Page', page.title || 'Untitled page')}<div class="doc-panel-body">
+      <label class="doc-field"><span>Page title</span><input data-page-setting="title" value="${esc(page.title || '')}"></label>
+      <label class="doc-field"><span>Page address</span><input data-page-setting="slug" value="${esc(editingNew ? (page._draftSlug || page.slug) : page.slug)}"${editingNew && !home ? '' : ' disabled'} placeholder="page-address"></label>
+      ${home ? '' : `<label class="doc-field"><span>Inside section</span><select data-page-setting="parent_slug"><option value="">Top level</option>${parents.map(candidate => `<option value="${esc(candidate.slug)}"${page.parent_slug === candidate.slug ? ' selected' : ''}>${esc(candidate.title || candidate.slug)}</option>`).join('')}</select></label>`}
+      <label class="doc-field"><span>Order</span><input type="number" min="0" data-page-setting="page_order" value="${Number(page.page_order) || 0}"></label>
+      <label class="doc-field"><span>Navigation label</span><input data-page-setting="nav_label" value="${esc(page.nav_label || '')}"></label>
+      <label class="doc-field"><span>Category label</span><input data-page-setting="category" value="${esc(page.category || '')}"></label>
+      <label class="doc-field"><span>Card icon</span><input data-page-setting="icon" value="${esc(page.icon || '')}"></label>
+      <label class="doc-field"><span>Card accent</span><select data-page-setting="accent">${['navy', 'blue', 'gold', 'gray'].map(value => `<option value="${value}"${accent === value ? ' selected' : ''}>${value[0].toUpperCase() + value.slice(1)}</option>`).join('')}</select></label>
+      <label class="doc-field"><span>Card panel color</span><input type="color" data-page-setting="panel_color" value="${/^#[0-9a-f]{6}$/i.test(page.panel_color || '') ? page.panel_color : '#ffffff'}"></label>
+      <label class="doc-field"><span>Page layout</span><select data-page-setting="content_type">${[['standard', 'Standard'], ['landing', 'Landing page'], ['article', 'Article'], ['directory', 'Directory']].map(([value, label]) => `<option value="${value}"${layout === value ? ' selected' : ''}>${label}</option>`).join('')}</select></label>
+      ${home ? '' : `<div class="doc-panel-section"><div class="doc-panel-section-head"><h4>Quick links</h4><span>${links.length}</span></div>${linkRows || '<p class="doc-hint">No quick links yet.</p>'}<button type="button" class="doc-wide-btn" data-page-link-add>+ Add a quick link</button></div>`}
+      <div class="doc-facts"><div><span>Route</span><strong>${esc(pageRoute(page))}</strong></div><div><span>Sections</span><strong>${activeBlocks.length}</strong></div><div><span>Status</span><strong>${page.published ? 'Published' : 'Draft'}</strong></div></div>
+      <button type="button" class="doc-wide-btn" data-doc-site-settings>Site settings</button>
+    </div>`;
+    box.querySelectorAll('[data-page-setting]').forEach(input => {
+      const key = input.dataset.pageSetting;
+      const write = () => {
+        const target = currentPage(); if (!target) return;
+        if (key === 'page_order') target.page_order = Math.max(0, Number(input.value) || 0);
+        else if (key === 'parent_slug') target.parent_slug = input.value || null;
+        else if (key === 'slug') target._draftSlug = input.value.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
+        else target[key] = input.value;
+        markDirty();
+      };
+      input.addEventListener('input', write);
+      input.addEventListener('change', () => {
+        write();
+        docRecord('Changed the page settings');
+        docRenderPage(); docRenderDocs(); docRenderOutline(); docSyncRibbon(); docUpdateStatus();
+      });
+    });
+    box.querySelectorAll('[data-page-link-label],[data-page-link-url]').forEach(input => {
+      const index = Number(input.dataset.pageLinkLabel ?? input.dataset.pageLinkUrl);
+      const key = input.dataset.pageLinkLabel !== undefined ? 'label' : 'url';
+      const write = () => {
+        const target = currentPage(); if (!target) return;
+        if (!Array.isArray(target.home_links)) target.home_links = [];
+        target.home_links[index] = target.home_links[index] || {};
+        target.home_links[index][key] = input.value;
+        markDirty();
+      };
+      input.addEventListener('input', write);
+      input.addEventListener('change', () => { write(); docRecord('Changed a quick link'); docRenderPage(); });
+    });
+    box.querySelector('[data-page-link-add]')?.addEventListener('click', () => {
+      const target = currentPage(); if (!target) return;
+      if (!Array.isArray(target.home_links)) target.home_links = [];
+      target.home_links.push({ label: 'New link', url: '#/' + target.slug });
+      markDirty(); docRecord('Added a quick link'); docRenderPage(); docRenderPanel();
+    });
+    box.querySelectorAll('[data-page-link-remove]').forEach(button => button.addEventListener('click', () => {
+      const target = currentPage(); if (!target || !Array.isArray(target.home_links)) return;
+      target.home_links.splice(Number(button.dataset.pageLinkRemove), 1);
+      markDirty(); docRecord('Removed a quick link'); docRenderPage(); docRenderPanel();
+    }));
+  };
+
+  const docHtmlParts = block => {
+    const doc = new DOMParser().parseFromString('<body>' + (block.html || '') + '</body>', 'text/html');
+    return { doc, links: [...doc.querySelectorAll('a')], embeds: [...doc.querySelectorAll('iframe')], accordions: [...doc.querySelectorAll('details')] };
+  };
+  const docApplyHtmlEdit = (block, mutate, label) => {
+    syncDocEdits();
+    const { doc } = docHtmlParts(block);
+    mutate(doc);
+    block.html = clean(doc.body.innerHTML);
+    markDirty();
+    docRecord(label);
+    docRenderPage();
+    docScheduleOutline();
+    docUpdateStatus();
+    docRenderPanel();
+  };
+  const docHtmlPanel = block => {
+    const { links, embeds, accordions } = docHtmlParts(block);
+    const parts = ['<p class="doc-hint">Type in the page to edit this text. The links, videos and accordions inside this section are listed below so you can change them here.</p>'];
+    if (links.length) parts.push(`<div class="doc-panel-section"><div class="doc-panel-section-head"><h4>Links</h4><span>${links.length}</span></div>${links.map((link, index) => `<div class="doc-item"><div class="doc-item-head"><span>Link ${index + 1}</span><span class="doc-item-btns">${docJumpButton(link.getAttribute('href') || '')}</span></div><label class="doc-field"><span>Link text</span><input data-html-link-text="${index}" value="${esc(docTrim(link.textContent))}"></label><label class="doc-field"><span>Link address</span><input data-html-link-href="${index}" value="${esc(link.getAttribute('href') || '')}" placeholder="https://, mailto:, or #/page"></label></div>`).join('')}</div>`);
+    if (embeds.length) parts.push(`<div class="doc-panel-section"><div class="doc-panel-section-head"><h4>Videos and embeds</h4><span>${embeds.length}</span></div>${embeds.map((frame, index) => `<div class="doc-item"><div class="doc-item-head"><span>Video or embed ${index + 1}</span></div><label class="doc-field"><span>Video address</span><input data-html-embed-src="${index}" value="${esc(frame.getAttribute('src') || '')}" placeholder="https://… embed link"></label><label class="doc-field"><span>Title for screen readers</span><input data-html-embed-title="${index}" value="${esc(frame.getAttribute('title') || '')}"></label></div>`).join('')}</div>`);
+    if (accordions.length) parts.push(`<div class="doc-panel-section"><div class="doc-panel-section-head"><h4>Accordions</h4><span>${accordions.length}</span></div>${accordions.map((details, index) => `<div class="doc-item"><div class="doc-item-head"><span>Accordion ${index + 1}</span></div><label class="doc-field"><span>Title</span><input data-html-details-title="${index}" value="${esc(docTrim(details.querySelector('summary')?.textContent || ''))}"></label><button type="button" class="doc-wide-btn" data-html-details-open="${index}">${details.open ? 'Hide the contents in the editor' : 'Show the contents in the editor'}</button></div>`).join('')}</div>`);
+    return parts.join('');
+  };
+
   const docRenderPanel = () => {
     const box = $('sbDocPanel'); if (!box) return;
     const page = currentPage(); if (!page) { box.innerHTML = ''; return; }
+    if (docRegion === 'settings') { docSettingsPanel(box); return; }
     if (docRegion === 'card' && docCardSlug) { docCardPanel(box); return; }
     if (docRegion === 'banner') { docBannerPanel(box); return; }
     if (docRegion === 'nav') { docNavPanel(box); return; }
@@ -1167,26 +1395,26 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     if (docRegion === 'footer') { docFooterPanel(box); return; }
     const block = docSelected >= 0 ? activeBlocks[docSelected] : null;
     if (!block) {
-      box.innerHTML = `<div class="doc-panel-head"><p>Page</p><h3>${esc(page.title || 'Untitled page')}</h3></div><div class="doc-panel-body"><div class="doc-facts"><div><span>Route</span><strong>${esc(pageRoute(page))}</strong></div><div><span>Sections</span><strong>${activeBlocks.length}</strong></div><div><span>Status</span><strong>${page.published ? 'Published' : 'Draft'}</strong></div></div><p class="doc-hint">Click a section to change its settings, or type directly in the page. The title and summary are editable too.</p><button type="button" class="doc-wide-btn" data-doc-classic="page">Page settings in the classic builder</button><button type="button" class="doc-wide-btn" data-doc-classic="preview">Open the classic preview</button></div>`;
+      docPagePanel(box);
       return;
     }
     let fields = '';
     if (block.type === 'heading') {
       fields = `<label class="doc-field"><span>Level</span><select data-panel-field="level"><option value="2"${Number(block.level) === 3 ? '' : ' selected'}>Section heading</option><option value="3"${Number(block.level) === 3 ? ' selected' : ''}>Subheading</option></select></label><label class="doc-field"><span>Eyebrow</span><input data-panel-field="eyebrow" value="${esc(block.eyebrow || '')}" placeholder="Optional small label"></label><p class="doc-hint">Edit the heading text directly in the page.</p>`;
     } else if (block.type === 'callout') {
-      fields = `<label class="doc-field"><span>Style</span><select data-panel-field="tone">${[['info', 'Information'], ['warning', 'Warning'], ['success', 'Success']].map(([value, label]) => `<option value="${value}"${(block.tone || 'info') === value ? ' selected' : ''}>${label}</option>`).join('')}</select></label><label class="doc-field"><span>Link address</span><input data-panel-field="link" value="${esc(block.link || '')}" placeholder="https:// or #/page"></label><label class="doc-field"><span>Link label</span><input data-panel-field="link_label" value="${esc(block.link_label || '')}" placeholder="Learn more"></label>`;
+      fields = `<label class="doc-field"><span>Style</span><select data-panel-field="tone">${[['info', 'Information'], ['warning', 'Warning'], ['success', 'Success']].map(([value, label]) => `<option value="${value}"${(block.tone || 'info') === value ? ' selected' : ''}>${label}</option>`).join('')}</select></label><label class="doc-field"><span>Link address</span><input data-panel-field="link" value="${esc(block.link || '')}" placeholder="https:// or #/page"></label><label class="doc-field"><span>Link label</span><input data-panel-field="link_label" value="${esc(block.link_label || '')}" placeholder="Learn more"></label>${docWideLinkButton(block.link)}`;
     } else if (block.type === 'image') {
-      fields = `<label class="doc-field"><span>Image address</span><input data-panel-field="url" value="${esc(block.url || '')}" placeholder="https://…"></label><label class="doc-field"><span>Alternative text</span><input data-panel-field="alt" value="${esc(block.alt || '')}" placeholder="Describe the image"></label><label class="doc-field"><span>Caption</span><input data-panel-field="caption" value="${esc(block.caption || '')}"></label><label class="doc-field"><span>Optional link</span><input data-panel-field="link" value="${esc(block.link || '')}" placeholder="https:// or #/page"></label>`;
+      fields = `<label class="doc-field"><span>Image address</span><input data-panel-field="url" value="${esc(block.url || '')}" placeholder="https://…"></label><label class="doc-field"><span>Alternative text</span><input data-panel-field="alt" value="${esc(block.alt || '')}" placeholder="Describe the image"></label><label class="doc-field"><span>Caption</span><input data-panel-field="caption" value="${esc(block.caption || '')}"></label><label class="doc-field"><span>Optional link</span><input data-panel-field="link" value="${esc(block.link || '')}" placeholder="https:// or #/page"></label>${docWideLinkButton(block.link)}`;
     } else if (block.type === 'embed') {
       fields = `<label class="doc-field"><span>Embed address</span><input data-panel-field="url" value="${esc(block.url || '')}" placeholder="https://…"></label><label class="doc-field"><span>Accessible title</span><input data-panel-field="title" value="${esc(block.title || '')}"></label><label class="doc-field"><span>Height in pixels</span><input data-panel-field="height" data-panel-number="height" type="number" min="160" max="1600" value="${Number(block.height) || 480}"></label><label class="doc-field"><span>Caption</span><input data-panel-field="caption" value="${esc(block.caption || '')}"></label>`;
     } else if (['links', 'cards', 'faq'].includes(block.type)) {
       fields = `<label class="doc-field"><span>Section heading</span><input data-panel-field="title" value="${esc(block.title || '')}"></label>${docItemsPanel(block)}`;
     } else if (block.type === 'legacy_html' && page.is_home) {
-      fields = '<p class="doc-hint">This is the home page layout. The cards come from pages marked “Show as a home page card”; the heading can be changed in the classic builder.</p><button type="button" class="doc-wide-btn" data-doc-classic="page">Open the classic builder</button>';
+      fields = '<p class="doc-hint">This is the home page layout. The cards come from pages marked “Show as a home page card”. Click the heading in the page to change its text.</p>';
     } else {
-      fields = '<p class="doc-hint">Type in the page to edit this text. Select words to make them bold, add a list, or link them.</p>';
+      fields = docHtmlPanel(block);
     }
-    box.innerHTML = `<div class="doc-panel-head"><p>Section ${docSelected + 1} of ${activeBlocks.length}</p><h3>${esc(blockName(block.type))}</h3></div><div class="doc-panel-body">${fields}<div class="doc-panel-actions"><button type="button" data-panel-move="-1"${docSelected === 0 ? ' disabled' : ''}>Move up</button><button type="button" data-panel-move="1"${docSelected === activeBlocks.length - 1 ? ' disabled' : ''}>Move down</button><button type="button" data-panel-dup>Duplicate</button><button type="button" class="danger" data-panel-del>Remove section</button></div></div>`;
+    box.innerHTML = `<div class="doc-panel-head"><p>Section ${docSelected + 1} of ${activeBlocks.length}</p><h3>${esc(blockName(block.type))}</h3></div><div class="doc-panel-body">${fields}<div class="doc-panel-actions"><button type="button" data-panel-move="-1"${docSelected === 0 ? ' disabled' : ''}>Move up</button><button type="button" data-panel-move="1"${docSelected === activeBlocks.length - 1 ? ' disabled' : ''}>Move down</button><button type="button" data-panel-dup>Duplicate</button><button type="button" class="wide" data-panel-move-to>Move to another page…</button><button type="button" class="danger" data-panel-del>Remove section</button></div></div>`;
     docBindPanel();
   };
 
@@ -1202,7 +1430,7 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
         markDirty();
       };
       input.addEventListener('input', apply);
-      input.addEventListener('change', () => { syncDocEdits(); apply(); docRecord('Updated ' + key.replace(/_/g, ' ')); docRenderPage(); docScheduleOutline(); docUpdateStatus(); });
+      input.addEventListener('change', () => { syncDocEdits(); apply(); docRecord('Updated ' + key.replace(/_/g, ' ')); docRenderPage(); docScheduleOutline(); docUpdateStatus(); docRenderPanel(); });
     });
     box.querySelectorAll('[data-panel-item-field]').forEach(input => {
       if (!block) return;
@@ -1214,7 +1442,7 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
         markDirty();
       };
       input.addEventListener('input', apply);
-      input.addEventListener('change', () => { syncDocEdits(); apply(); docRecord('Updated ' + (block.type === 'faq' ? 'a question' : 'an item')); docRenderPage(); docScheduleOutline(); });
+      input.addEventListener('change', () => { syncDocEdits(); apply(); docRecord('Updated ' + (block.type === 'faq' ? 'a question' : 'an item')); docRenderPage(); docScheduleOutline(); docRenderPanel(); });
     });
     box.querySelectorAll('[data-panel-add-item]').forEach(button => button.onclick = () => {
       if (!block) return; syncDocEdits();
@@ -1237,10 +1465,45 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
       block.items.splice(to, 0, item);
       markDirty(); docRecord('Reordered items'); docRenderPage(); docRenderOutline(); docRenderPanel();
     });
+    box.querySelectorAll('[data-html-link-text]').forEach(input => input.addEventListener('change', () => {
+      if (!block) return;
+      const index = Number(input.dataset.htmlLinkText), text = input.value.replace(/\s+/g, ' ').trim();
+      if (!text) { docNotice('A link needs some text.', true); return; }
+      docApplyHtmlEdit(block, doc => { const link = doc.querySelectorAll('a')[index]; if (link) link.textContent = text; }, 'Changed link text');
+    }));
+    box.querySelectorAll('[data-html-link-href]').forEach(input => input.addEventListener('change', () => {
+      if (!block) return;
+      const index = Number(input.dataset.htmlLinkHref), safe = cleanUrl(input.value);
+      if (!safe) { docNotice('Use an https://, mailto:, tel:, or #/page address.', true); return; }
+      docApplyHtmlEdit(block, doc => { const link = doc.querySelectorAll('a')[index]; if (link) link.setAttribute('href', safe); }, 'Changed a link address');
+    }));
+    box.querySelectorAll('[data-html-embed-src]').forEach(input => input.addEventListener('change', () => {
+      if (!block) return;
+      const index = Number(input.dataset.htmlEmbedSrc), safe = safeUrl(input.value, true);
+      if (!safe) { docNotice('Use the https:// embed link from YouTube or Panopto.', true); return; }
+      docApplyHtmlEdit(block, doc => { const frame = doc.querySelectorAll('iframe')[index]; if (frame) frame.setAttribute('src', safe); }, 'Changed a video address');
+    }));
+    box.querySelectorAll('[data-html-embed-title]').forEach(input => input.addEventListener('change', () => {
+      if (!block) return;
+      const index = Number(input.dataset.htmlEmbedTitle);
+      docApplyHtmlEdit(block, doc => { const frame = doc.querySelectorAll('iframe')[index]; if (frame) frame.setAttribute('title', input.value.trim() || 'Embedded resource'); }, 'Changed a video title');
+    }));
+    box.querySelectorAll('[data-html-details-title]').forEach(input => input.addEventListener('change', () => {
+      if (!block) return;
+      const index = Number(input.dataset.htmlDetailsTitle), text = input.value.replace(/\s+/g, ' ').trim();
+      if (!text) { docNotice('An accordion needs a title.', true); return; }
+      docApplyHtmlEdit(block, doc => { const summary = doc.querySelectorAll('details')[index]?.querySelector('summary'); if (summary) summary.textContent = text; }, 'Changed an accordion title');
+    }));
+    box.querySelectorAll('[data-html-details-open]').forEach(button => button.addEventListener('click', () => {
+      if (!block) return;
+      const index = Number(button.dataset.htmlDetailsOpen);
+      docApplyHtmlEdit(block, doc => { const details = doc.querySelectorAll('details')[index]; if (details) details.open = !details.open; }, 'Changed an accordion');
+    }));
     box.querySelector('[data-panel-move="-1"]')?.addEventListener('click', () => docMove(docSelected, docSelected - 1));
     box.querySelector('[data-panel-move="1"]')?.addEventListener('click', () => docMove(docSelected, docSelected + 1));
     box.querySelector('[data-panel-dup]')?.addEventListener('click', () => docDuplicate(docSelected));
     box.querySelector('[data-panel-del]')?.addEventListener('click', () => docRemove(docSelected));
+    box.querySelector('[data-panel-move-to]')?.addEventListener('click', () => docMoveSection(docSelected));
   };
 
   const docUpdateStatus = () => {
@@ -1255,7 +1518,7 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     const wordsEl = $('sbDocWords'); if (wordsEl) wordsEl.textContent = words === 1 ? '1 word' : words + ' words';
     const selectionEl = $('sbDocSelection');
     if (selectionEl) selectionEl.textContent = docRegion === 'card' ? 'Home card · ' + (docPageBySlug(docCardSlug)?.title || docCardSlug)
-      : docRegion ? ({ banner: 'Site banner', nav: 'Top navigation', sidebar: 'Page sidebar', footer: 'Footer' }[docRegion] || 'Page')
+      : docRegion ? ({ banner: 'Site banner', nav: 'Top navigation', sidebar: 'Page sidebar', footer: 'Footer', settings: 'Site settings' }[docRegion] || 'Page')
       : docSelected >= 0 && activeBlocks[docSelected] ? 'Section ' + (docSelected + 1) + ' of ' + activeBlocks.length + ' · ' + blockName(activeBlocks[docSelected].type)
       : 'Page · click anything to edit it';
     const state = $('sbDocSaveState');
@@ -1407,6 +1670,42 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     docUpdateStatus();
     docNotice('Section duplicated.');
   };
+  const docMoveBlockToPage = (index, slug) => {
+    const source = currentPage(), block = activeBlocks[index];
+    if (!source || !block || !slug || slug === activeSlug) return;
+    const target = docPageBySlug(slug);
+    if (!target) { docNotice('That page is no longer available.', true); return; }
+    syncDocEdits();
+    const name = blockName(block.type);
+    if (!Array.isArray(target.blocks)) target.blocks = [];
+    const entry = docHistory.stack[docHistory.index];
+    if (entry && !docTouchedPages.has(target.slug)) {
+      entry.state.touched = [...(entry.state.touched || []), { slug: target.slug, blocks: clone(target.blocks) }];
+      entry.json = JSON.stringify(entry.state);
+    }
+    docTouchedPages.add(target.slug);
+    target.blocks.push(clone(block));
+    activeBlocks.splice(index, 1);
+    source.blocks = clone(activeBlocks);
+    docSelected = activeBlocks.length ? Math.min(index, activeBlocks.length - 1) : -1;
+    markDirty();
+    docRecord('Moved ' + name + ' to ' + (target.title || target.slug));
+    docRenderPage();
+    docRenderDocs();
+    docRenderOutline();
+    docRenderPanel();
+    docUpdateStatus();
+    docNotice(name + ' moved to the end of “' + (target.title || target.slug) + '”. Press Ctrl+Z to undo.');
+  };
+  const docMoveSection = async index => {
+    if (!activeBlocks[index]) { docNotice('Select a section first.', true); return; }
+    const options = docPageRows().filter(({ page }) => page.slug !== activeSlug && !page.is_home).map(({ page, depth }) => ({ value: page.slug, label: (depth ? '— ' : '') + (page.title || page.slug) }));
+    if (!options.length) { docNotice('There is no other page to move this section to yet.', true); return; }
+    const name = blockName(activeBlocks[index].type);
+    const values = await docOpenDialog('Move “' + name + '” to another page', [{ key: 'target', label: 'Put the section at the end of', type: 'select', options, value: options[0].value }], 'Move section');
+    if (!values) return;
+    docMoveBlockToPage(index, values.target);
+  };
   const docMove = (from, to) => {
     if (!activeBlocks[from] || from === to || to < 0 || to >= activeBlocks.length) return;
     syncDocEdits();
@@ -1432,6 +1731,10 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     if (entry.state.settings) settings = Object.assign({}, settings, clone(entry.state.settings));
     page.title = entry.state.title;
     page.summary = entry.state.summary;
+    if (Array.isArray(entry.state.touched)) entry.state.touched.forEach(item => {
+      const target = docPageBySlug(item.slug);
+      if (target) { target.blocks = clone(item.blocks); docTouchedPages.add(item.slug); }
+    });
     activeBlocks = clone(entry.state.blocks);
     if (docSelected >= activeBlocks.length) { docSelected = activeBlocks.length - 1; docRegion = ''; docCardSlug = ''; }
     dirty = true;
@@ -1462,6 +1765,7 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     else if (action === 'down') docMove(docSelected, docSelected + 1);
     else if (action === 'duplicate') docDuplicate(docSelected);
     else if (action === 'delete') docRemove(docSelected);
+    else if (action === 'move') docMoveSection(docSelected);
   };
 
   /* --- formatting --------------------------------------------------- */
@@ -1513,9 +1817,15 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     docDialogResolve = resolve;
     $('sbDocDialogTitle').textContent = title;
     $('sbDocDialogApply').textContent = submitLabel;
-    $('sbDocDialogFields').innerHTML = fields.map((field, index) => `<label class="doc-field"><span>${esc(field.label)}</span><input data-dialog-field="${esc(field.key)}" type="${field.type || 'text'}" value="${esc(field.value || '')}" placeholder="${esc(field.placeholder || '')}"${index === 0 ? ' autofocus' : ''}></label>`).join('');
+    $('sbDocDialogFields').innerHTML = fields.map((field, index) => field.type === 'select'
+      ? `<label class="doc-field"><span>${esc(field.label)}</span><select data-dialog-field="${esc(field.key)}">${(field.options || []).map(option => `<option value="${esc(option.value)}"${option.value === field.value ? ' selected' : ''}>${esc(option.label)}</option>`).join('')}</select></label>`
+      : `<label class="doc-field"><span>${esc(field.label)}</span><input data-dialog-field="${esc(field.key)}" type="${field.type || 'text'}" value="${esc(field.value || '')}" placeholder="${esc(field.placeholder || '')}"${index === 0 ? ' autofocus' : ''}></label>`).join('');
     dialog.hidden = false;
-    requestAnimationFrame(() => { const input = dialog.querySelector('input'); if (input) { input.focus(); input.select(); } });
+    requestAnimationFrame(() => {
+      const input = dialog.querySelector('input');
+      if (input) { input.focus(); input.select(); return; }
+      dialog.querySelector('select')?.focus();
+    });
   });
   const docCloseDialog = result => {
     const dialog = $('sbDocDialog'); if (dialog) dialog.hidden = true;
@@ -1570,9 +1880,10 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     doc.body.appendChild(menu);
     const rect = anchor.getBoundingClientRect();
     const width = menu.offsetWidth || 274;
+    const height = menu.offsetHeight || 200;
     const left = Math.max(8, Math.min(rect.left - 30, doc.documentElement.clientWidth - width - 12));
     let top = rect.bottom + 6;
-    if (top + menu.offsetHeight + 10 > doc.body.scrollHeight) top = Math.max(8, rect.top - menu.offsetHeight - 6);
+    if (top + height + 10 > doc.documentElement.clientHeight) top = Math.max(8, rect.top - height - 6);
     menu.style.left = left + 'px';
     menu.style.top = top + 'px';
     menu.querySelectorAll('[data-doc-menu-insert]').forEach(button => {
@@ -1585,6 +1896,7 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
       });
     });
     setTimeout(() => doc.addEventListener('click', event => { if (!event.target.closest('.aa-doc-menu')) docCloseFrameMenus(); }, { once: true }), 0);
+    setTimeout(() => doc.addEventListener('scroll', docCloseFrameMenus, { once: true }), 0);
   };
 
   /* --- iframe wiring ------------------------------------------------ */
@@ -1608,7 +1920,7 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
         if (action.dataset.docAct === 'down') { docMove(index, index + 1); return; }
         if (action.dataset.docAct === 'dup') { docDuplicate(index); return; }
         if (action.dataset.docAct === 'del') { docRemove(index); return; }
-        if (action.dataset.docAct === 'classic') { syncDocEdits(); closeDocumentEditor(); selectBlock(-1); return; }
+
         return;
       }
       if (target.closest('.aa-doc-menu')) return;
@@ -1636,7 +1948,20 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
         docSelectRegion(region.dataset.docRegion, navLink?.dataset.docNav || sideLink?.dataset.docSide || '');
         return;
       }
-      if (target.closest('a')) event.preventDefault();
+      const anchor = target.closest('a');
+      if (anchor) {
+        event.preventDefault();
+        const htmlBox = anchor.closest('[data-doc-html]');
+        if (htmlBox) {
+          docFocusLink = [...htmlBox.querySelectorAll('a')].indexOf(anchor);
+          setTimeout(() => {
+            if (docFocusLink < 0) return;
+            const field = $('sbDocPanel')?.querySelector('[data-html-link-href="' + docFocusLink + '"]');
+            if (field) { field.focus(); field.select(); }
+            docFocusLink = -1;
+          }, 0);
+        }
+      }
       const wrap = target.closest('[data-doc-block]');
       if (wrap) { docSetSelection(Number(wrap.dataset.docBlock)); docSaveSelection(); return; }
       docRegion = '';
@@ -1765,6 +2090,7 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     docApplyZoom();
     docCloseInsertMenu();
     docCloseDialog(null);
+    docCloseVersions();
     docNotice('');
   };
   const closeDocumentEditor = () => {
@@ -1777,6 +2103,7 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     docCloseFrameMenus();
     docCloseInsertMenu();
     docCloseDialog(null);
+    docCloseVersions();
     document.body.classList.remove('sb-doc-mode');
     const editor = $('sbDocEditor');
     if (editor) { editor.hidden = true; editor.setAttribute('aria-hidden', 'true'); }
@@ -1792,6 +2119,7 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     if (!docMode) return;
     docNotice(done ? (publish ? 'Published. The live site is up to date.' : 'Draft saved.') : ($('sbStatus')?.textContent || 'Could not save every change.'), !done);
     docUpdateStatus();
+    if ($('sbDocHistoryView') && !$('sbDocHistoryView').hidden) docLoadVersions();
   };
 
   const docGlobalKeydown = event => {
@@ -1799,6 +2127,11 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     const dialog = $('sbDocDialog');
     if (dialog && !dialog.hidden) {
       if (event.key === 'Escape') { event.preventDefault(); docCloseDialog(null); }
+      return;
+    }
+    const historyView = $('sbDocHistoryView');
+    if (historyView && !historyView.hidden) {
+      if (event.key === 'Escape') { event.preventDefault(); docCloseVersions(); }
       return;
     }
     if (event.key === 'Escape') {
@@ -1838,7 +2171,9 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
       if (pageAction) { docPageAction(pageAction.dataset.docPageaction); return; }
       const zoomButton = event.target.closest('[data-doc-zoom]');
       if (zoomButton) { docZoomStep(zoomButton.dataset.docZoom); return; }
-      if (event.target.closest('[data-doc-design-more]')) { syncDocEdits(); closeDocumentEditor(); editSettings(); return; }
+      if (event.target.closest('[data-doc-site-settings]')) { docSelectRegion('settings'); return; }
+      const openLink = event.target.closest('[data-doc-open-link]');
+      if (openLink) { if (!openLink.disabled) docOpenLinked(openLink.dataset.docOpenLink); return; }
       const command = event.target.closest('[data-doc-command]');
       if (command) { docCommand(command.dataset.docCommand); return; }
       const align = event.target.closest('[data-doc-align]');
@@ -1852,7 +2187,7 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
       if (blockAction) { docBlockAction(blockAction.dataset.docBlockAction); return; }
       if (event.target.closest('#sbDocInsertBtn')) { docToggleInsertMenu(); return; }
       const insert = event.target.closest('[data-doc-insert]');
-      if (insert) { docInsert(insert.dataset.docInsert, docSelected >= 0 ? docSelected + 1 : activeBlocks.length); docCloseInsertMenu(); return; }
+      if (insert) { docInsert(insert.dataset.docInsert, docInsertAt); docCloseInsertMenu(); return; }
       if (event.target.closest('#sbDocAddSection')) { docShowInsertMenu($('sbDocAddSection'), activeBlocks.length); return; }
       const open = event.target.closest('[data-doc-open]');
       if (open) { if (open.dataset.docOpen !== activeSlug) navigateTo(open.dataset.docOpen); return; }
@@ -1862,14 +2197,6 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
         docSetSelection(index);
         if (index >= 0) docScrollToBlock(index, true);
         else $('sbDocStage')?.scrollTo({ top: 0, behavior: 'smooth' });
-        return;
-      }
-      const classic = event.target.closest('[data-doc-classic]');
-      if (classic) {
-        const target = classic.dataset.docClassic;
-        syncDocEdits();
-        closeDocumentEditor();
-        if (target === 'page') selectBlock(-1);
         return;
       }
       if (event.target.closest('#sbDocDialogCancel')) { docCloseDialog(null); return; }
@@ -1898,7 +2225,7 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     });
     document.addEventListener('keydown', docGlobalKeydown);
     document.addEventListener('click', event => {
-      if (!event.target.closest('#sbDocInsertMenu') && !event.target.closest('#sbDocInsertBtn')) docCloseInsertMenu();
+      if (!event.target.closest('#sbDocInsertMenu') && !event.target.closest('#sbDocInsertBtn') && !event.target.closest('#sbDocAddSection')) docCloseInsertMenu();
     });
     window.addEventListener('resize', () => { if (docMode) docApplyZoom(); });
   };
@@ -1931,7 +2258,7 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     });
     document.querySelectorAll('#sbDocEditor [data-doc-toggle]').forEach(button => {
       const key = button.dataset.docToggle;
-      const on = key === 'show_page_sidebar' ? theme.show_page_sidebar !== false : key === 'hide_banner' ? theme.hide_banner === true : theme[key] === true;
+      const on = key === 'show_page_sidebar' ? theme.show_page_sidebar !== false : key === 'scroll_sections' ? theme.scroll_sections !== false : key === 'hide_banner' ? theme.hide_banner === true : theme[key] === true;
       button.classList.toggle('is-active', on);
       button.setAttribute('aria-pressed', String(on));
     });
@@ -1957,7 +2284,7 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
   };
   const docToggleTheme = key => {
     const theme = docTheme();
-    const on = key === 'show_page_sidebar' ? theme.show_page_sidebar !== false : theme[key] === true;
+    const on = key === 'show_page_sidebar' ? theme.show_page_sidebar !== false : key === 'scroll_sections' ? theme.scroll_sections !== false : theme[key] === true;
     docSetTheme(key, !on);
   };
   const docTogglePage = key => {
@@ -2106,12 +2433,12 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
 
   const docMetaKey = page => page.slug + '|' + JSON.stringify(docPageMetaOf(page));
   const docSettingsComparable = () => { const row = settingsRowFrom(siteSettings()); delete row.updated_by; delete row.updated_at; return JSON.stringify(row); };
-  const docCaptureBase = () => { docBasePages = pages.map(docMetaKey).join('\n'); docBaseSettings = docSettingsComparable(); };
+  const docCaptureBase = () => { docBasePages = pages.map(docMetaKey).join('\n'); docBaseSettings = docSettingsComparable(); docTouchedPages.clear(); };
   const docSaveAll = async publish => {
     const page = currentPage(); if (!page) return false;
     syncDocEdits();
     const base = new Map(docBasePages.split('\n').filter(Boolean).map(line => { const cut = line.indexOf('|'); return [line.slice(0, cut), line.slice(cut + 1)]; }));
-    const others = pages.filter(candidate => candidate !== page && candidate.slug && base.get(candidate.slug) !== JSON.stringify(docPageMetaOf(candidate)));
+    const others = pages.filter(candidate => candidate !== page && candidate.slug && (base.get(candidate.slug) !== JSON.stringify(docPageMetaOf(candidate)) || docTouchedPages.has(candidate.slug)));
     const settingsChanged = docSettingsComparable() !== docBaseSettings;
     for (const other of others) {
       const { error } = await sb.from('aa_site_pages').update(pageRowFrom(other, other.slug)).eq('slug', other.slug);
@@ -2126,7 +2453,7 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
   const docBannerPanel = box => {
     const s = siteSettings(), theme = docTheme();
     const hidden = theme.hide_banner === true;
-    box.innerHTML = `${docPanelHead('Site banner', 'Header and banner')}<div class="doc-panel-body"><p class="doc-hint">The banner and header appear on every page. These changes are site-wide and save with Publish.</p><div class="doc-variant-grid">${bannerVariants.map(v => `<button type="button" class="doc-variant-btn${theme.banner_variant === v.value ? ' is-active' : ''}" data-panel-variant="${v.value}" aria-pressed="${theme.banner_variant === v.value}"><span class="doc-variant-thumb doc-variant-${v.value}"${bannerThumbStyle(v.value)}>${bannerThumb(v.value)}</span><strong>${esc(v.label)}</strong></button>`).join('')}</div><label class="doc-field"><span>Small label</span><input data-banner-field="hero_eyebrow" value="${esc(s.hero_eyebrow || '')}"></label><label class="doc-field"><span>Banner title</span><input data-banner-field="hero_title" value="${esc(s.hero_title || '')}"></label><label class="doc-field"><span>Banner description</span><textarea rows="3" data-banner-field="hero_description">${esc(s.hero_description || '')}</textarea></label><label class="doc-field"><span>Background image</span><input data-banner-field="hero_image_url" value="${esc(s.hero_image_url || '')}" placeholder="https://…"></label><label class="doc-field"><span>Logo image</span><input data-banner-field="logo_url" value="${esc(s.logo_url || '')}" placeholder="https://…"></label><div class="doc-panel-checks">${[['compact_banner', 'Compact banner'], ['hide_banner_college_name', 'Hide the college name text'], ['hide_banner_logo', 'Hide the logo'], ['hide_banner_title', 'Hide the page title']].map(([key, label]) => `<label><input type="checkbox" data-banner-toggle="${key}"${theme[key] === true ? ' checked' : ''}> ${label}</label>`).join('')}</div><button type="button" class="doc-wide-btn" data-banner-hide>${hidden ? 'Put the banner back' : 'Remove the banner from every page'}</button><button type="button" class="doc-wide-btn" data-doc-classic="settings">All site settings</button></div>`;
+    box.innerHTML = `${docPanelHead('Site banner', 'Header and banner')}<div class="doc-panel-body"><p class="doc-hint">The banner and header appear on every page. These changes are site-wide and save with Publish.</p><div class="doc-variant-grid">${bannerVariants.map(v => `<button type="button" class="doc-variant-btn${theme.banner_variant === v.value ? ' is-active' : ''}" data-panel-variant="${v.value}" aria-pressed="${theme.banner_variant === v.value}"><span class="doc-variant-thumb doc-variant-${v.value}"${bannerThumbStyle(v.value)}>${bannerThumb(v.value)}</span><strong>${esc(v.label)}</strong></button>`).join('')}</div><label class="doc-field"><span>Small label</span><input data-banner-field="hero_eyebrow" value="${esc(s.hero_eyebrow || '')}"></label><label class="doc-field"><span>Banner title</span><input data-banner-field="hero_title" value="${esc(s.hero_title || '')}"></label><label class="doc-field"><span>Banner description</span><textarea rows="3" data-banner-field="hero_description">${esc(s.hero_description || '')}</textarea></label><label class="doc-field"><span>Background image</span><input data-banner-field="hero_image_url" value="${esc(s.hero_image_url || '')}" placeholder="https://…"></label><label class="doc-field"><span>Logo image</span><input data-banner-field="logo_url" value="${esc(s.logo_url || '')}" placeholder="https://…"></label><div class="doc-panel-checks">${[['compact_banner', 'Compact banner'], ['hide_banner_college_name', 'Hide the college name text'], ['hide_banner_logo', 'Hide the logo'], ['hide_banner_title', 'Hide the page title']].map(([key, label]) => `<label><input type="checkbox" data-banner-toggle="${key}"${theme[key] === true ? ' checked' : ''}> ${label}</label>`).join('')}</div><button type="button" class="doc-wide-btn" data-banner-hide>${hidden ? 'Put the banner back' : 'Remove the banner from every page'}</button><button type="button" class="doc-wide-btn" data-doc-site-settings>Site settings</button></div>`;
     box.querySelectorAll('[data-banner-field]').forEach(input => {
       const key = input.dataset.bannerField;
       const apply = () => { const target = siteSettings(); target[key] = input.value; markDirty(); };
@@ -2136,12 +2463,12 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     box.querySelectorAll('[data-banner-toggle]').forEach(input => input.addEventListener('change', () => docSetTheme(input.dataset.bannerToggle, input.checked)));
     box.querySelectorAll('[data-panel-variant]').forEach(button => button.addEventListener('click', () => docSetTheme('banner_variant', button.dataset.panelVariant)));
     box.querySelector('[data-banner-hide]')?.addEventListener('click', () => docSetTheme('hide_banner', docTheme().hide_banner !== true));
-    box.querySelector('[data-doc-classic="settings"]')?.addEventListener('click', () => { syncDocEdits(); closeDocumentEditor(); editSettings(); });
+
   };
 
   const docNavPanel = box => {
     const roots = pages.filter(page => !page.parent_slug && !page.is_home).sort(order);
-    const rows = roots.map((page, index) => `<div class="doc-item"><div class="doc-item-head"><span>${esc(page.nav_label || page.title)}</span><span class="doc-item-btns"><button type="button" data-panel-nav-up="${esc(page.slug)}"${index === 0 ? ' disabled' : ''}>↑</button><button type="button" data-panel-nav-down="${esc(page.slug)}"${index === roots.length - 1 ? ' disabled' : ''}>↓</button><button type="button" class="del" data-panel-nav-hide="${esc(page.slug)}" title="Remove from the top navigation">×</button></span></div><label class="doc-field"><span>Navigation label</span><input data-panel-nav-label="${esc(page.slug)}" value="${esc(page.nav_label || page.title)}"></label><label class="doc-checkbox"><input type="checkbox" data-panel-nav-show="${esc(page.slug)}"${page.show_in_nav ? ' checked' : ''}> Show in the top navigation</label></div>`).join('');
+    const rows = roots.map((page, index) => `<div class="doc-item"><div class="doc-item-head"><span>${esc(page.nav_label || page.title)}</span><span class="doc-item-btns">${docJumpButton(pageRoute(page))}<button type="button" data-panel-nav-up="${esc(page.slug)}"${index === 0 ? ' disabled' : ''}>↑</button><button type="button" data-panel-nav-down="${esc(page.slug)}"${index === roots.length - 1 ? ' disabled' : ''}>↓</button><button type="button" class="del" data-panel-nav-hide="${esc(page.slug)}" title="Remove from the top navigation">×</button></span></div><label class="doc-field"><span>Navigation label</span><input data-panel-nav-label="${esc(page.slug)}" value="${esc(page.nav_label || page.title)}"></label><label class="doc-checkbox"><input type="checkbox" data-panel-nav-show="${esc(page.slug)}"${page.show_in_nav ? ' checked' : ''}> Show in the top navigation</label></div>`).join('');
     box.innerHTML = `${docPanelHead('Header', 'Top navigation')}<div class="doc-panel-body"><p class="doc-hint">The links across the top of every page. Rename them here, reorder them, or turn them off. The home page hides the whole bar while “Home nav” is off in Design.</p>${rows || '<p class="doc-hint">No top-level pages yet.</p>'}<button type="button" class="doc-wide-btn" data-doc-newpage>+ Add a page to the navigation</button></div>`;
     box.querySelectorAll('[data-panel-nav-label]').forEach(input => {
       const slug = input.dataset.panelNavLabel;
@@ -2163,7 +2490,7 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     const root = docPageBySlug(rootSlug);
     const children = pages.filter(candidate => candidate.parent_slug === rootSlug).sort(order);
     const items = [...(root ? [root] : []), ...children];
-    const rows = items.map((item, index) => `<div class="doc-item"><div class="doc-item-head"><span>${index === 0 ? 'Section page' : 'Page ' + index}${item.published ? '' : ' · draft'}</span><span class="doc-item-btns"><button type="button" data-panel-side-up="${esc(item.slug)}"${index < 2 ? ' disabled' : ''}>↑</button><button type="button" data-panel-side-down="${esc(item.slug)}"${index === 0 || index === items.length - 1 ? ' disabled' : ''}>↓</button><button type="button" class="del" data-panel-side-hide="${esc(item.slug)}" title="Move this page to drafts">×</button></span></div><label class="doc-field"><span>Sidebar label</span><input data-panel-side-label="${esc(item.slug)}" value="${esc(item.nav_label || item.title)}"></label><label class="doc-checkbox"><input type="checkbox" data-panel-side-published="${esc(item.slug)}"${item.published ? ' checked' : ''}> Published on the public site</label></div>`).join('');
+    const rows = items.map((item, index) => `<div class="doc-item"><div class="doc-item-head"><span>${index === 0 ? 'Section page' : 'Page ' + index}${item.published ? '' : ' · draft'}</span><span class="doc-item-btns">${docJumpButton(pageRoute(item))}<button type="button" data-panel-side-up="${esc(item.slug)}"${index < 2 ? ' disabled' : ''}>↑</button><button type="button" data-panel-side-down="${esc(item.slug)}"${index === 0 || index === items.length - 1 ? ' disabled' : ''}>↓</button><button type="button" class="del" data-panel-side-hide="${esc(item.slug)}" title="Move this page to drafts">×</button></span></div><label class="doc-field"><span>Sidebar label</span><input data-panel-side-label="${esc(item.slug)}" value="${esc(item.nav_label || item.title)}"></label><label class="doc-checkbox"><input type="checkbox" data-panel-side-published="${esc(item.slug)}"${item.published ? ' checked' : ''}> Published on the public site</label></div>`).join('');
     box.innerHTML = `${docPanelHead('Page sidebar', (root?.nav_label || root?.title || 'Section') + ' links')}<div class="doc-panel-body"><p class="doc-hint">This sidebar lists the section page and everything inside it. Rename or reorder the links; removing a page moves it to drafts so it leaves the public site.</p>${rows || '<p class="doc-hint">This section has no pages.</p>'}<button type="button" class="doc-wide-btn" data-doc-side-add-new>+ Add a page to this section</button></div>`;
     box.querySelectorAll('[data-panel-side-label]').forEach(input => {
       const slug = input.dataset.panelSideLabel;
@@ -2187,7 +2514,7 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
   const docFooterPanel = box => {
     const s = siteSettings();
     if (!Array.isArray(s.footer_links)) s.footer_links = [];
-    const rows = s.footer_links.map((item, index) => `<div class="doc-item"><div class="doc-item-head"><span>Link ${index + 1}</span><span class="doc-item-btns"><button type="button" data-panel-footer-up="${index}"${index === 0 ? ' disabled' : ''}>↑</button><button type="button" data-panel-footer-down="${index}"${index === s.footer_links.length - 1 ? ' disabled' : ''}>↓</button><button type="button" class="del" data-panel-footer-remove="${index}" title="Remove this link">×</button></span></div><label class="doc-field"><span>Label</span><input data-panel-footer-label="${index}" value="${esc(item.label || '')}"></label><label class="doc-field"><span>Link address</span><input data-panel-footer-url="${index}" value="${esc(item.url || '')}" placeholder="https:// or #/page"></label></div>`).join('');
+    const rows = s.footer_links.map((item, index) => `<div class="doc-item"><div class="doc-item-head"><span>Link ${index + 1}</span><span class="doc-item-btns">${docJumpButton(item.url)}<button type="button" data-panel-footer-up="${index}"${index === 0 ? ' disabled' : ''}>↑</button><button type="button" data-panel-footer-down="${index}"${index === s.footer_links.length - 1 ? ' disabled' : ''}>↓</button><button type="button" class="del" data-panel-footer-remove="${index}" title="Remove this link">×</button></span></div><label class="doc-field"><span>Label</span><input data-panel-footer-label="${index}" value="${esc(item.label || '')}"></label><label class="doc-field"><span>Link address</span><input data-panel-footer-url="${index}" value="${esc(item.url || '')}" placeholder="https:// or #/page"></label></div>`).join('');
     box.innerHTML = `${docPanelHead('Site footer', 'Footer')}<div class="doc-panel-body"><label class="doc-field"><span>Footer name</span><input data-footer-setting="footer_name" value="${esc(s.footer_name || '')}"></label><label class="doc-field"><span>Footer label</span><input data-footer-setting="footer_label" value="${esc(s.footer_label || '')}"></label><p class="doc-hint">Footer links appear across the bottom of every page.</p>${rows || '<p class="doc-hint">No footer links yet.</p>'}<button type="button" class="doc-wide-btn" data-panel-footer-add>+ Add a footer link</button></div>`;
     box.querySelectorAll('[data-footer-setting]').forEach(input => {
       const key = input.dataset.footerSetting;
@@ -2232,7 +2559,7 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     const page = docPageBySlug(docCardSlug);
     if (!page) { docRegion = ''; docRenderPanel(); return; }
     const links = Array.isArray(page.home_links) ? page.home_links : [];
-    const linkRows = links.map((item, index) => `<div class="doc-item"><div class="doc-item-head"><span>Quick link ${index + 1}</span><span class="doc-item-btns"><button type="button" class="del" data-card-link-remove="${index}" title="Remove this link">×</button></span></div><label class="doc-field"><span>Label</span><input data-card-link-label="${index}" value="${esc(item.label || '')}"></label><label class="doc-field"><span>Link address</span><input data-card-link-url="${index}" value="${esc(item.url || '')}" placeholder="https:// or #/page"></label></div>`).join('');
+    const linkRows = links.map((item, index) => `<div class="doc-item"><div class="doc-item-head"><span>Quick link ${index + 1}</span><span class="doc-item-btns">${docJumpButton(item.url)}<button type="button" class="del" data-card-link-remove="${index}" title="Remove this link">×</button></span></div><label class="doc-field"><span>Label</span><input data-card-link-label="${index}" value="${esc(item.label || '')}"></label><label class="doc-field"><span>Link address</span><input data-card-link-url="${index}" value="${esc(item.url || '')}" placeholder="https:// or #/page"></label></div>`).join('');
     box.innerHTML = `${docPanelHead('Home page card', page.title || page.slug)}<div class="doc-panel-body"><p class="doc-hint">Click the card title or description to type. Both come from this page, so the home page and the page itself stay in sync.</p><label class="doc-field"><span>Card title</span><input data-card-field="title" value="${esc(page.title || '')}"></label><label class="doc-field"><span>Description</span><textarea rows="3" data-card-field="summary">${esc(page.summary || '')}</textarea></label><label class="doc-field"><span>Icon</span><input data-card-field="icon" value="${esc(page.icon || '')}"></label><div class="doc-facts"><div><span>Opens</span><strong>${esc(pageRoute(page))}</strong></div><div><span>Status</span><strong>${page.published ? 'Published' : 'Draft'}</strong></div></div><div class="doc-panel-section"><div class="doc-panel-section-head"><h4>Quick links</h4><span>${links.length}</span></div>${linkRows || '<p class="doc-hint">No quick links yet.</p>'}<button type="button" class="doc-wide-btn" data-card-link-add>+ Add a quick link</button></div><div class="doc-panel-actions"><button type="button" data-card-move="-1">Move left</button><button type="button" data-card-move="1">Move right</button><button type="button" data-card-hide>${page.show_home_card === false ? 'Show this card' : 'Remove this card'}</button><button type="button" data-card-open>Open this page</button></div></div>`;
     box.querySelectorAll('[data-card-field]').forEach(input => {
       const key = input.dataset.cardField;
@@ -2253,6 +2580,47 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     box.querySelector('[data-card-move="1"]')?.addEventListener('click', () => docMoveCard(docCardSlug, 1));
     box.querySelector('[data-card-hide]')?.addEventListener('click', () => docEditPage(docCardSlug, target => { target.show_home_card = !target.show_home_card; }, 'Changed home card visibility'));
     box.querySelector('[data-card-open]')?.addEventListener('click', () => { if (docCardSlug !== activeSlug) navigateTo(docCardSlug); });
+  };
+
+  const docSettingsPanel = box => {
+    const s = siteSettings(), theme = docTheme();
+    const scrollbar = scrollbarColorsFor(theme), preset = scrollbarPresetFor(theme);
+    const check = (key, label) => `<label class="doc-checkbox"><input type="checkbox" data-site-toggle="${key}"${['show_page_sidebar', 'show_link_columns', 'show_module_cards', 'scroll_sections'].includes(key) ? (theme[key] !== false ? ' checked' : '') : (theme[key] === true ? ' checked' : '')}> ${label}</label>`;
+    box.innerHTML = `${docPanelHead('Site-wide', 'Site settings')}<div class="doc-panel-body">
+      <p class="doc-hint">These settings apply to every page and save with Save draft or Publish.</p>
+      <label class="doc-field"><span>Organization name</span><input data-site-field="organization_name" value="${esc(s.organization_name || '')}"></label>
+      <label class="doc-field"><span>Site name</span><input data-site-field="site_name" value="${esc(s.site_name || '')}"></label>
+      <div class="doc-panel-section"><div class="doc-panel-section-head"><h4>Colors</h4></div><div class="doc-color-row">${[['navy', 'Navy'], ['blue', 'Blue'], ['gold', 'Gold'], ['gray', 'Gray'], ['page', 'Page'], ['panel', 'Panel']].map(([key, label]) => `<label class="doc-color"><input type="color" data-site-color="${key}" value="${hexColor(theme[key], '#ffffff')}" aria-label="${label} color"><span>${label}</span></label>`).join('')}</div></div>
+      <div class="doc-panel-section"><div class="doc-panel-section-head"><h4>Home page</h4></div><div class="doc-panel-checks">${check('home_cards_minimal', 'Short cards — title and description only')}${check('home_cards_colorless', 'Plain cards without color')}${check('hide_home_nav', 'Hide the navigation bar on the home page')}</div></div>
+      <div class="doc-panel-section"><div class="doc-panel-section-head"><h4>Pages</h4></div><div class="doc-panel-checks">${check('scroll_sections', 'Show each section’s pages as one scrolling page')}</div><p class="doc-hint">Readers scroll through the whole section and the sidebar follows along.</p></div>
+      <div class="doc-panel-section"><div class="doc-panel-section-head"><h4>Repeated page links</h4></div><div class="doc-panel-checks">${check('show_page_sidebar', 'Show the page sidebar')}${check('show_link_columns', 'Show large link-column boxes')}${check('show_module_cards', 'Show small page cards')}</div></div>
+      <div class="doc-panel-section"><div class="doc-panel-section-head"><h4>Page scrollbar</h4></div>
+        <label class="doc-field"><span>Color combination</span><select data-site-scrollbar-preset>${scrollbarPresets.map(p => `<option value="${p.value}"${preset === p.value ? ' selected' : ''}>${esc(p.label)}</option>`).join('')}<option value="custom"${preset === 'custom' ? ' selected' : ''}>Custom colors</option></select></label>
+        <label class="doc-field"><span>Track color</span><input type="color" data-site-scrollbar="scrollbar_track" value="${scrollbar.track}"></label>
+        <label class="doc-field"><span>Thumb color</span><input type="color" data-site-scrollbar="scrollbar_thumb" value="${scrollbar.thumb}"></label>
+        <label class="doc-field"><span>Thumb on hover</span><input type="color" data-site-scrollbar="scrollbar_thumb_hover" value="${scrollbar.hover}"></label>
+        ${check('scrollbar_transparent_track', 'Transparent track background')}
+      </div>
+    </div>`;
+    box.querySelectorAll('[data-site-field]').forEach(input => {
+      const key = input.dataset.siteField;
+      const write = () => { siteSettings()[key] = input.value; markDirty(); };
+      input.addEventListener('input', write);
+      input.addEventListener('change', () => { write(); docRecord('Changed the site settings'); docRenderPage(); docUpdateStatus(); });
+    });
+    box.querySelectorAll('[data-site-color]').forEach(input => input.addEventListener('change', () => docSetTheme(input.dataset.siteColor, input.value)));
+    box.querySelectorAll('[data-site-toggle]').forEach(input => input.addEventListener('change', () => docSetTheme(input.dataset.siteToggle, input.checked)));
+    box.querySelectorAll('[data-site-scrollbar]').forEach(input => input.addEventListener('change', () => docSetTheme(input.dataset.siteScrollbar, input.value)));
+    box.querySelector('[data-site-scrollbar-preset]')?.addEventListener('change', event => {
+      const colors = scrollbarPresetColors(event.target.value, docTheme());
+      if (!colors) return;
+      const target = siteSettings();
+      target.theme = Object.assign(defaultSettings().theme, target.theme || {});
+      target.theme.scrollbar_track = colors.track;
+      target.theme.scrollbar_thumb = colors.thumb;
+      target.theme.scrollbar_thumb_hover = colors.hover;
+      markDirty(); docRecord('Changed the page scrollbar'); docRenderPage(); docRenderPanel(); docUpdateStatus();
+    });
   };
 
   const moveBlockTo = (from, to) => {
@@ -2593,7 +2961,8 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
         <label><input id="sShowPageSidebar" type="checkbox"${theme.show_page_sidebar !== false ? ' checked' : ''}> Show the page sidebar</label>
         <label><input id="sShowLinkColumns" type="checkbox"${theme.show_link_columns !== false ? ' checked' : ''}> Show large link-column boxes</label>
         <label><input id="sShowModuleCards" type="checkbox"${theme.show_module_cards !== false ? ' checked' : ''}> Show small page cards</label>
-      </div></div>
+        <label><input id="sScrollSections" type="checkbox"${theme.scroll_sections !== false ? ' checked' : ''}> Show each section’s pages as one scrolling page</label>
+      </div><p class="sb-muted">With scrolling pages on, a section’s page and everything inside it read as one long page, and the sidebar highlights the part in view.</p></div>
       <div class="sb-section"><h4>Page scrollbar</h4><p class="sb-muted">Choose a preset or set each color independently. These values apply to the public site.</p><div class="sb-form-grid">
         <div class="builder-field wide"><label for="sScrollbarPreset">Color combination</label><select id="sScrollbarPreset">${scrollbarPresets.map(p => `<option value="${p.value}"${scrollbarPreset === p.value ? ' selected' : ''}>${p.label}</option>`).join('')}<option value="custom"${scrollbarPreset === 'custom' ? ' selected' : ''}>Custom colors</option></select></div>
         <div class="builder-field"><label for="sScrollbarTrack">Track color</label><input id="sScrollbarTrack" type="color" value="${scrollbar.track}"></div>
@@ -2648,7 +3017,7 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
       markDirty();
       refreshPreview();
     }));
-    [['sCompactBanner', 'compact_banner'], ['sHideBannerCollegeName', 'hide_banner_college_name'], ['sHideBannerLogo', 'hide_banner_logo'], ['sHideBannerTitle', 'hide_banner_title'], ['sHomeCardsMinimal', 'home_cards_minimal'], ['sHomeCardsColorless', 'home_cards_colorless'], ['sHideHomeNav', 'hide_home_nav'], ['sShowPageSidebar', 'show_page_sidebar'], ['sShowLinkColumns', 'show_link_columns'], ['sShowModuleCards', 'show_module_cards'], ['sScrollbarTransparentTrack', 'scrollbar_transparent_track']].forEach(([id, key]) => {
+    [['sCompactBanner', 'compact_banner'], ['sHideBannerCollegeName', 'hide_banner_college_name'], ['sHideBannerLogo', 'hide_banner_logo'], ['sHideBannerTitle', 'hide_banner_title'], ['sHomeCardsMinimal', 'home_cards_minimal'], ['sHomeCardsColorless', 'home_cards_colorless'], ['sHideHomeNav', 'hide_home_nav'], ['sShowPageSidebar', 'show_page_sidebar'], ['sShowLinkColumns', 'show_link_columns'], ['sShowModuleCards', 'show_module_cards'], ['sScrollSections', 'scroll_sections'], ['sScrollbarTransparentTrack', 'scrollbar_transparent_track']].forEach(([id, key]) => {
       const el = $(id); if (!el) return;
       el.addEventListener('change', () => {
         s.theme = Object.assign(defaultSettings().theme, s.theme || {});
@@ -2739,9 +3108,9 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
       openSidePanel('History', '<p class="sb-muted">History is not available yet. Apply the latest Supabase migration, then reload this page.</p>');
     }
   };
-  const restoreRevision = async row => {
-    const target = historyScope(); if (!target || !row?.snapshot) return;
-    if (!confirm('Restore this saved version? The current version stays in History.')) return;
+  const restoreRevision = async (row, options = {}) => {
+    const target = options.target || historyScope(); if (!target || !row?.snapshot) return false;
+    if (!options.skipConfirm && !confirm('Restore this saved version? The current version stays in History.')) return false;
     try {
       if (target.type === 'page') {
         const { data: before, error } = await sb.from('aa_site_pages').select('*').eq('slug', target.id).maybeSingle(); if (error) throw error; if (!before) throw new Error('That page no longer exists.');
@@ -2755,8 +3124,9 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
         await recordRevision('settings', 'singleton', row.action === 'undo' ? 'undo' : 'restore', before, after);
         settings = { ...settings, ...after }; refreshPreview(); renderInspector(); updatePageHead(); status('Restored site settings.');
       }
-      if (historyTarget) await openHistory();
-    } catch (error) { status(error.message || 'Could not restore that version.', true); }
+      if (options.skipSidePanel !== true && historyTarget) await openHistory();
+      return true;
+    } catch (error) { status(error.message || 'Could not restore that version.', true); return false; }
   };
   const openTemplatePanel = () => {
     const siteUrl = 'https://ycccacademicaffairs.libsite.com/';
