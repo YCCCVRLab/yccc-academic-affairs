@@ -84,6 +84,8 @@
     const hero = document.querySelector('.hero.hero-brand') || document.querySelector('.hero');
     if (!hero) return;
     const theme = settings.theme || {};
+    if (theme.hide_banner === true) { hero.style.display = 'none'; hero.innerHTML = ''; return; }
+    hero.style.removeProperty('display');
     const variant = normalizeBannerVariant(theme.banner_variant);
     const title = settings.hero_title || 'Academic Affairs';
     const description = settings.hero_description || '';

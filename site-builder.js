@@ -42,7 +42,7 @@
     hero_eyebrow: 'York County Community College', hero_title: 'Academic Affairs',
     hero_description: 'Faculty resources, teaching support, academic information, forms, policies, and professional learning.',
     hero_image_url: '', logo_url: 'https://www.nsnsports.net/wp-content/uploads/MascotLogoStack.png',
-    theme: { navy: '#0a2240', blue: '#00a0df', gold: '#c6b784', gray: '#b1b1b1', page: '#f5f6f7', panel: '#ffffff', banner_variant: 'clean', compact_banner: false, hide_banner_college_name: false, hide_banner_logo: false, hide_banner_title: false, home_cards_minimal: false, home_cards_colorless: false, hide_home_nav: false, show_page_sidebar: true, show_link_columns: true, show_module_cards: true, scrollbar_track: '#0a2240', scrollbar_thumb: '#c6b784', scrollbar_thumb_hover: '#d8c993', scrollbar_transparent_track: false },
+    theme: { navy: '#0a2240', blue: '#00a0df', gold: '#c6b784', gray: '#b1b1b1', page: '#f5f6f7', panel: '#ffffff', banner_variant: 'clean', hide_banner: false, compact_banner: false, hide_banner_college_name: false, hide_banner_logo: false, hide_banner_title: false, home_cards_minimal: false, home_cards_colorless: false, hide_home_nav: false, show_page_sidebar: true, show_link_columns: true, show_module_cards: true, scrollbar_track: '#0a2240', scrollbar_thumb: '#c6b784', scrollbar_thumb_hover: '#d8c993', scrollbar_transparent_track: false },
     footer_name: 'York County Community College', footer_label: 'Academic Affairs',
     footer_links: [
       { label: 'YCCC Home', url: 'https://www.yccc.edu/' },
@@ -184,7 +184,15 @@
               <button type="button" class="doc-btn ghost" id="sbDocClose">Close</button>
             </div>
           </header>
+          <nav class="doc-tabs" role="tablist" aria-label="Editor tabs">
+            <button type="button" role="tab" data-doc-tab="home" aria-selected="true" class="is-active">Home</button>
+            <button type="button" role="tab" data-doc-tab="insert" aria-selected="false">Insert</button>
+            <button type="button" role="tab" data-doc-tab="design" aria-selected="false">Design</button>
+            <button type="button" role="tab" data-doc-tab="page" aria-selected="false">Page</button>
+            <span class="doc-tabs-hint">Click anything in the page — text, a card, the banner, a header or sidebar link — to edit, move, or remove it.</span>
+          </nav>
           <div class="doc-ribbon" role="toolbar" aria-label="Document tools">
+            <div class="doc-ribbon-panel" data-doc-tab-panel="home">
             <div class="doc-group">
               <div class="doc-row">
                 <button type="button" id="sbDocUndo" data-doc-command="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
@@ -237,6 +245,10 @@
               <span class="doc-group-label">Sections</span>
             </div>
           </div>
+            <div class="doc-ribbon-panel" data-doc-tab-panel="insert" hidden>${docInsertRibbon()}</div>
+            <div class="doc-ribbon-panel" data-doc-tab-panel="design" hidden>${docDesignRibbon()}</div>
+            <div class="doc-ribbon-panel" data-doc-tab-panel="page" hidden>${docPageRibbon()}</div>
+          </div>
           <div class="doc-insert-menu" id="sbDocInsertMenu" hidden role="menu" aria-label="Insert a section"></div>
           <div class="doc-main">
             <aside class="doc-rail">
@@ -261,9 +273,11 @@
           </div>
           <footer class="doc-status">
             <span id="sbDocWords">0 words</span>
-            <span id="sbDocSelection">No section selected</span>
+            <span id="sbDocSelection">Page · click anything to edit it</span>
+            <span id="sbDocPagePos">Page 1 of 1</span>
             <span class="doc-status-spacer"></span>
             <span id="sbDocNotice" role="status"></span>
+            <span class="doc-zoom" aria-label="Zoom"><button type="button" data-doc-zoom="out" title="Zoom out">−</button><button type="button" data-doc-zoom="fit" id="sbDocZoomLabel" title="Fit the page to the window">Fit</button><button type="button" data-doc-zoom="in" title="Zoom in">+</button></span>
             <span class="doc-shortcuts">Ctrl+Z undo · Alt+↑/↓ move · Ctrl+S save</span>
           </footer>
           <div class="doc-dialog" id="sbDocDialog" hidden role="dialog" aria-modal="true" aria-labelledby="sbDocDialogTitle">
@@ -359,6 +373,12 @@
   const uniqueSlug = base => { let slug = base, n = 2; while (pages.some(p => p.slug === slug)) slug = base + '-' + n++; return slug; };
 
   const confirmLeave = () => {
+    if (docMode) {
+      syncDocEdits();
+      const page = currentPage();
+      if (page) page.blocks = clone(activeBlocks);
+      return true;
+    }
     if (!dirty && !editingNew) return true;
     if (!dirty && editingNew) { pages = pages.filter(p => p !== currentPage()); editingNew = false; return true; }
     if (!confirm(editingNew ? 'Discard this new page?' : 'Discard unsaved changes to this page?')) return false;
@@ -607,11 +627,26 @@
   let docInsertAt = null;
   let docSearchTerm = '';
   let docHistorySlug = null;
+  let docRegion = '';
+  let docCardSlug = '';
+  let docSideSlug = '';
+  let docZoom = 'fit';
+  let docTab = 'home';
+  let docBasePages = '';
+  let docBaseSettings = '';
 
   const docFrameDoc = () => { try { return $('sbDocFrame')?.contentDocument || null; } catch { return null; } };
   const docFrameWin = () => { try { return $('sbDocFrame')?.contentWindow || null; } catch { return null; } };
   const docTrim = value => String(value ?? '').replace(/\s+/g, ' ').trim();
-  const docPageEl = doc => doc?.querySelector('.aa-doc-page') || null;
+  const docPageEl = doc => doc?.querySelector('.aa-doc-page') || doc?.querySelector('#main-content') || null;
+  const docTheme = () => Object.assign(defaultSettings().theme, siteSettings().theme || {});
+  const docPageBySlug = slug => pages.find(page => page.slug === slug) || null;
+  const docRootSlug = page => page.parent_slug || page.slug;
+  const docSettingTag = (tag, key, value, className, placeholder) =>
+    `<${tag}${className ? ` class="${className}"` : ''} data-doc-setting="${key}" data-ph="${esc(placeholder || 'Write something…')}" contenteditable="true" spellcheck="true">${esc(value || '')}</${tag}>`;
+  const docPageTag = (tag, field, slug, value, className, placeholder) =>
+    `<${tag}${className ? ` class="${className}"` : ''} data-doc-page-field="${field}" data-doc-page-slug="${esc(slug)}" data-ph="${esc(placeholder || 'Write something…')}" contenteditable="true" spellcheck="true">${esc(value || '')}</${tag}>`;
+  const docPanelHead = (kicker, title) => `<div class="doc-panel-head"><p>${esc(kicker)}</p><h3>${esc(title)}</h3></div>`;
 
   const docNotice = (message, error = false) => {
     const el = $('sbDocNotice'); if (!el) return;
@@ -627,13 +662,61 @@
     frame.style.height = height + 'px';
   };
   const docMeasureSoon = () => { clearTimeout(docMeasureTimer); docMeasureTimer = setTimeout(docMeasure, 90); };
+  const docApplyZoom = () => {
+    const sheet = document.querySelector('#sbDocEditor .doc-sheet'), stage = $('sbDocStage');
+    if (!sheet || !stage) return;
+    const fit = Math.max(0.35, Math.min(1, (stage.clientWidth - 60) / 1180));
+    const scale = docZoom === 'fit' ? fit : Math.max(0.35, Math.min(1.6, Number(docZoom) || 1));
+    sheet.style.zoom = String(Math.round(scale * 1000) / 1000);
+    const label = $('sbDocZoomLabel');
+    if (label) label.textContent = Math.round(scale * 100) + '%';
+    const frameDoc = docFrameDoc();
+    if (frameDoc && frameDoc.documentElement) {
+      frameDoc.documentElement.style.setProperty('--doc-ui-scale', String(Math.round((1 / scale) * 100) / 100));
+      frameDoc.documentElement.style.setProperty('--doc-mini-scale', String(Math.min(1.25, Math.round((1 / scale) * 100) / 100)));
+    }
+  };
   const docScheduleOutline = () => { clearTimeout(docOutlineTimer); docOutlineTimer = setTimeout(docRenderOutline, 400); };
 
   const docFrameCss = `
 html,body{background:#fff}
+html{overflow:hidden!important;scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!important;display:none}
 body.aa-doc-frame{margin:0!important;padding:0!important;color:#26323b}
-body.aa-doc-frame a{pointer-events:none}
-.aa-doc-page,.detail-section.aa-doc-page{padding:44px 56px 38px!important;border-top:0!important;max-width:none!important;min-height:0!important;scroll-margin:0!important}
+body.aa-doc-frame a{pointer-events:auto}
+.aa-doc-page{padding:0!important}
+.aa-doc-frame .content-sidebar{position:sticky;top:0;height:auto;max-height:none;overflow:visible}
+.aa-doc-frame main{position:relative}
+.aa-doc-region{position:relative}
+.aa-doc-region:hover{outline:2px solid rgba(0,160,223,.3);outline-offset:-2px}
+.aa-doc-region.is-selected-region{outline:2px solid #00a0df;outline-offset:-2px}
+.aa-doc-card{position:relative}
+.aa-doc-card:hover{outline:2px dashed rgba(0,160,223,.55);outline-offset:3px}
+.aa-doc-card.is-selected-card{outline:2px solid #00a0df;outline-offset:3px}
+.aa-doc-nav-link,.sidebar-route-link,.aa-doc-footer-link{position:relative}
+.aa-doc-card-tools,.aa-doc-region-tools,.aa-doc-region-add{zoom:var(--doc-ui-scale,1)}
+.aa-doc-mini-tools{position:absolute;z-index:30;bottom:2px;left:50%;display:flex;gap:1px;padding:1px;border-radius:4px;background:#0a2240;box-shadow:0 2px 6px rgba(10,34,64,.3);opacity:0;pointer-events:none;transform:translateX(-50%);transition:opacity .12s;zoom:var(--doc-mini-scale,1)}
+.aa-doc-frame .sidebar-route-link .aa-doc-mini-tools,.aa-doc-frame .aa-doc-footer-link .aa-doc-mini-tools{top:50%;bottom:auto;left:auto;right:5px;transform:translateY(-50%)}
+.aa-doc-frame .main-nav .aa-doc-mini-tools{top:auto;bottom:-2px}
+.aa-doc-frame .main-nav .aa-doc-mini,.aa-doc-frame .aa-doc-footer-link .aa-doc-mini{width:12px;height:12px;font-size:8px}
+.aa-doc-nav-link:hover .aa-doc-mini-tools,.sidebar-route-link:hover .aa-doc-mini-tools,.aa-doc-footer-link:hover .aa-doc-mini-tools{opacity:1;pointer-events:auto}
+.aa-doc-mini{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:3px;color:#dbe7ef;font:700 10px/1 Arial;cursor:pointer}
+.aa-doc-mini:hover{background:rgba(255,255,255,.24);color:#fff}
+.aa-doc-mini.del:hover{background:#b42318}
+.aa-doc-card-tools{position:absolute;z-index:35;top:6px;right:6px;display:flex;gap:1px;padding:1px;border-radius:4px;background:#0a2240;box-shadow:0 2px 6px rgba(10,34,64,.3);opacity:0;pointer-events:none;transition:opacity .12s}
+.aa-doc-card:hover .aa-doc-card-tools,.aa-doc-card.is-selected-card .aa-doc-card-tools{opacity:1;pointer-events:auto}
+.aa-doc-region-tools{position:absolute;z-index:40;top:10px;right:10px;display:flex;gap:4px;opacity:0;transition:opacity .12s}
+.aa-doc-region:hover .aa-doc-region-tools,.aa-doc-region.is-selected-region .aa-doc-region-tools{opacity:1}
+.aa-doc-region-tools button{padding:5px 8px;border:0;border-radius:4px;background:rgba(10,34,64,.9);color:#fff;font:700 10px Arial;cursor:pointer}
+.aa-doc-region-tools button:hover{background:#0a2240}
+.aa-doc-region-add{margin:6px 0 2px;padding:4px 9px;border:1px dashed #9fb8c6;border-radius:4px;background:rgba(255,255,255,.92);color:#0a2240;font:700 10px Arial;cursor:pointer}
+.aa-doc-region-add:hover{border-color:#00a0df;background:#eef8fc}
+.aa-doc-frame .sidebar-sticky{overflow:visible}
+.aa-doc-banner-off{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;border-bottom:1px dashed #c8d6de;background:#f7fbfd;color:#7b8892;font:12px Arial}
+.aa-doc-banner-off button{padding:4px 9px;border:1px solid #0a2240;border-radius:4px;background:#0a2240;color:#fff;font:700 11px Arial;cursor:pointer}
+.aa-doc-page-title{margin:0 0 18px;color:var(--navy,#0a2240);font-family:"Rift Bold Italic","Rift",Arial,sans-serif;font-style:italic;font-size:34px;line-height:1.15}
+.aa-doc-footer-links .aa-doc-footer-link{display:inline-flex;align-items:center}
+.aa-doc-nav-text,.aa-doc-side-text,.aa-doc-card-title,.aa-doc-card-summary{display:inline}
 .aa-doc-meta{margin:0 0 20px;padding-bottom:16px;border-bottom:1px solid #e2e7ea}
 .aa-doc-title{margin:0;color:var(--navy,#0a2240);font-family:"Rift Bold Italic","Rift",Arial,sans-serif;font-size:38px;font-style:italic;font-weight:700;line-height:1.08;letter-spacing:-.2px}
 .aa-doc-summary{max-width:760px;margin:10px 0 0;color:#5d6a74;font-size:16px;line-height:1.6}
@@ -674,7 +757,7 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
 .aa-doc-menu button:hover{border-color:#00a0df;background:#eef8fc;color:#0a2240}
 .aa-doc-empty-page{padding:40px 20px;border:1px dashed #c8d6de;border-radius:8px;background:#f8fbfc;text-align:center;color:#5d6a74}
 .aa-doc-empty-page strong{display:block;margin-bottom:4px;color:#0a2240;font-size:16px}
-@media(max-width:640px){.aa-doc-page,.detail-section.aa-doc-page{padding:26px 20px 28px!important}.aa-doc-title{font-size:28px}}
+@media(max-width:640px){.aa-doc-title{font-size:28px}}
 `;
 
   const docPh = { title: 'Page title', summary: 'Add a short description — it appears above the page and on cards', eyebrow: 'Optional small label', text: 'Write something…', title2: '' };
@@ -748,17 +831,161 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     return '';
   };
 
+  const docInsertRibbon = () => `
+    <div class="doc-group doc-group-gallery">
+      <div class="doc-gallery">${[['rich_text', 'Text', '¶'], ['heading', 'Heading', 'H'], ['callout', 'Callout', '!'], ['links', 'Link list', '≡'], ['cards', 'Card grid', '▦'], ['faq', 'FAQ', '?'], ['image', 'Image', '▣'], ['embed', 'Embed', '▶']].map(([type, label, mark]) => `<button type="button" class="doc-gallery-btn" data-doc-insert="${type}"><span class="doc-gallery-mark" aria-hidden="true">${mark}</span>${esc(label)}</button>`).join('')}</div>
+      <span class="doc-group-label">Sections</span>
+    </div>
+    <div class="doc-group">
+      <div class="doc-row">
+        <button type="button" data-doc-link>Link</button>
+        <button type="button" data-doc-pageaction="newchild">New page in this section</button>
+        <button type="button" data-doc-pageaction="new">New top-level page</button>
+      </div>
+      <span class="doc-group-label">Pages and links</span>
+    </div>`;
+
+  const docDesignRibbon = () => `
+    <div class="doc-group doc-group-gallery">
+      <div class="doc-variant-row" role="radiogroup" aria-label="Banner design">${bannerVariants.map(v => `<button type="button" class="doc-variant" data-doc-variant="${v.value}" aria-pressed="false" title="${esc(v.label)} · ${esc(v.note)}"><span class="doc-variant-thumb doc-variant-${v.value}"${bannerThumbStyle(v.value)}>${bannerThumb(v.value)}</span><small>${esc(v.label)}</small></button>`).join('')}</div>
+      <span class="doc-group-label">Banner style</span>
+    </div>
+    <div class="doc-group">
+      <div class="doc-color-row">${[['navy', 'Navy'], ['blue', 'Blue'], ['gold', 'Gold'], ['page', 'Page'], ['panel', 'Panel']].map(([key, label]) => `<label class="doc-color"><input type="color" data-doc-theme-color="${key}" aria-label="${label} color"><span>${label}</span></label>`).join('')}</div>
+      <span class="doc-group-label">Theme colors</span>
+    </div>
+    <div class="doc-group">
+      <div class="doc-row doc-toggle-row">
+        <button type="button" data-doc-toggle="compact_banner" aria-pressed="false">Compact banner</button>
+        <button type="button" data-doc-toggle="hide_home_nav" aria-pressed="false">Home nav</button>
+        <button type="button" data-doc-toggle="home_cards_minimal" aria-pressed="false">Short cards</button>
+        <button type="button" data-doc-toggle="home_cards_colorless" aria-pressed="false">Plain cards</button>
+        <button type="button" data-doc-toggle="show_page_sidebar" aria-pressed="false">Page sidebar</button>
+        <button type="button" data-doc-toggle="hide_banner" aria-pressed="false">Hide banner</button>
+      </div>
+      <span class="doc-group-label">Site style</span>
+    </div>
+    <div class="doc-group">
+      <div class="doc-row"><button type="button" data-doc-design-more>All design settings</button></div>
+      <span class="doc-group-label">More</span>
+    </div>`;
+
+  const docPageRibbon = () => `
+    <div class="doc-group doc-group-fields">
+      <div class="doc-field-inline"><label for="sbDocPageTitle">Page title</label><input id="sbDocPageTitle" data-doc-pageinput="title" autocomplete="off"></div>
+      <div class="doc-field-inline wide"><label for="sbDocPageSummary">Short description</label><input id="sbDocPageSummary" data-doc-pageinput="summary" autocomplete="off"></div>
+      <div class="doc-field-inline"><label for="sbDocPageNav">Navigation label</label><input id="sbDocPageNav" data-doc-pageinput="nav_label" autocomplete="off"></div>
+      <span class="doc-group-label">Page text</span>
+    </div>
+    <div class="doc-group">
+      <div class="doc-row doc-toggle-row">
+        <button type="button" data-doc-pagetoggle="show_in_nav" aria-pressed="false">Top navigation</button>
+        <button type="button" data-doc-pagetoggle="show_home_card" aria-pressed="false">Home page card</button>
+        <button type="button" data-doc-pagetoggle="published" aria-pressed="false">Published</button>
+        <button type="button" data-doc-toggle="show_page_sidebar" aria-pressed="true">Page sidebar</button>
+        <button type="button" data-doc-toggle="hide_banner" aria-pressed="false">Hide banner</button>
+      </div>
+      <span class="doc-group-label">Show on</span>
+    </div>
+    <div class="doc-group">
+      <div class="doc-row">
+        <button type="button" data-doc-pageaction="up" title="Move this page earlier">↑</button>
+        <button type="button" data-doc-pageaction="down" title="Move this page later">↓</button>
+        <button type="button" data-doc-pageaction="new">+ New page</button>
+        <button type="button" data-doc-pageaction="delete">Delete page</button>
+      </div>
+      <span class="doc-group-label">Page order</span>
+    </div>`;
+
+  const docHeaderMarkup = page => {
+    const s = siteSettings();
+    const logoUrl = safeUrl(s.logo_url);
+    const brand = logoUrl ? `<img class="yccc-logo" src="${esc(logoUrl)}" alt="${esc(s.organization_name || 'York County Community College')}">` : '<span class="text-logo"><strong>York County</strong><span>Community College</span></span>';
+    const roots = pages.filter(p => !p.parent_slug && !p.is_home && p.show_in_nav).sort(order);
+    const navLink = p => `<a class="aa-doc-nav-link${p.slug === activeSlug ? ' is-current' : ''}" href="${esc(pageRoute(p))}" data-doc-nav="${esc(p.slug)}">${docPageTag('span', 'nav_label', p.slug, p.nav_label || p.title, 'aa-doc-nav-text', 'Navigation label')}<span class="aa-doc-mini-tools" contenteditable="false"><span class="aa-doc-mini" data-doc-nav-move="-1" title="Move left">‹</span><span class="aa-doc-mini" data-doc-nav-move="1" title="Move right">›</span><span class="aa-doc-mini del" data-doc-nav-hide title="Remove from the top navigation">×</span></span></a>`;
+    return `<header class="site-header"><div class="top-accent"></div><div class="utility-bar"><div class="container utility-inner"><div class="brand-area"><a class="home-icon-button" href="#/" aria-label="Academic Affairs home"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 10.3 12 3l9 7.3v9.3c0 .8-.7 1.4-1.5 1.4h-5v-6.2h-5V21h-5C3.7 21 3 20.4 3 19.6v-9.3Z"/></svg></a><span class="brand-divider"></span><span class="brand-link aa-doc-brand">${brand}</span></div><div class="header-tools"><span class="icon-button search-button" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></span><span class="icon-button notification-button" aria-hidden="true"><span class="notification-dot"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span><span class="header-separator"></span><div class="account-menu"><span class="account-button"><span class="account-mark">AA</span><span class="account-label">Academic Affairs</span></span></div></div></div></div><nav class="main-nav aa-doc-region" data-doc-region="nav" aria-label="Primary navigation"><div class="container main-nav-inner"><div class="nav-links"><a class="aa-doc-nav-link" href="#/" data-doc-nav="home">Home</a>${roots.map(navLink).join('')}</div></div></nav></header>`;
+  };
+
+  const docBannerMarkup = () => {
+    const s = siteSettings();
+    const theme = docTheme();
+    const variant = normalizeBannerVariant(theme.banner_variant);
+    const tools = '<div class="aa-doc-region-tools" contenteditable="false"><button type="button" data-doc-banner-design>Banner style</button><button type="button" data-doc-banner-hide>Remove banner</button></div>';
+    if (theme.hide_banner === true) return '<div class="aa-doc-banner-off"><span>Banner removed from every page.</span><button type="button" data-doc-banner-show>Put the banner back</button></div>';
+    const eyebrow = docSettingTag('p', 'hero_eyebrow', s.hero_eyebrow || 'York County Community College', 'eyebrow', 'Small label above the title');
+    const title = docSettingTag('h1', 'hero_title', s.hero_title || 'Academic Affairs', '', 'Banner title');
+    const description = docSettingTag('p', 'hero_description', s.hero_description, '', 'Banner description');
+    const heroImg = safeUrl(s.hero_image_url);
+    const heroStyle = heroImg ? ` style="background-image:linear-gradient(90deg,rgba(3,28,52,.78),rgba(5,39,66,.55) 52%,rgba(5,39,66,.24)),url('${esc(heroImg)}')"` : '';
+    if (variant === 'branded') return `<section class="hero hero-brand is-branded aa-doc-region"${heroStyle} data-doc-region="banner" data-banner-variant="branded">${tools}<div class="hero-content"><div class="hero-brand-badge" aria-hidden="true"><img src="https://www.yccc.edu/app/themes/yccc/dist/img/logo_emblem.png" alt="" width="144" height="144"></div>${eyebrow}${title}${description}</div></section>`;
+    if (variant === 'campus') return `<section class="hero hero-brand is-campus aa-doc-region"${heroStyle} data-doc-region="banner" data-banner-variant="campus">${tools}<div class="hero-content">${eyebrow}${title}${description}</div></section>`;
+    if (variant === 'plain') return `<section class="hero hero-brand is-plain aa-doc-region" data-doc-region="banner" data-banner-variant="plain">${tools}<div class="hero-content"><img class="hero-plain-logo" src="${esc(bannerPlainLogo)}" alt="York County Community College"><div class="hero-plain-copy">${eyebrow}${title}${description}</div></div></section>`;
+    const assets = bannerAssetSet(variant);
+    return `<section class="hero hero-brand aa-doc-region" data-doc-region="banner" data-banner-variant="${variant}">${tools}<h1 class="sr-only">${esc(s.hero_title || 'Academic Affairs')}</h1><picture class="hero-brand-picture"><source media="(max-width: 900px)" srcset="${esc(assets.mobile)}" type="image/svg+xml"><img class="hero-brand-image" src="${esc(assets.desktop)}" alt="${esc(s.hero_description || '')}" loading="eager" decoding="async"></picture></section>`;
+  };
+
+  const docSidebarMarkup = page => {
+    const rootSlug = docRootSlug(page);
+    const root = docPageBySlug(rootSlug);
+    const children = pages.filter(p => p.parent_slug === rootSlug).sort(order);
+    const rows = [...(root ? [root] : []), ...children];
+    const link = p => `<a class="sidebar-route-link${p.slug === page.slug ? ' active' : ''}" href="${esc(pageRoute(p))}" data-doc-side="${esc(p.slug)}">${docPageTag('span', 'nav_label', p.slug, p.nav_label || p.title, 'aa-doc-side-text', 'Sidebar label')}<span class="aa-doc-mini-tools" contenteditable="false"><span class="aa-doc-mini" data-doc-side-move="-1" title="Move up">↑</span><span class="aa-doc-mini" data-doc-side-move="1" title="Move down">↓</span><span class="aa-doc-mini del" data-doc-side-hide title="Remove this page from the published site">×</span></span></a>`;
+    return `<aside class="content-sidebar aa-doc-region" data-doc-region="sidebar" aria-label="Academic Affairs page navigation"><div class="sidebar-sticky"><div class="sidebar-title"><a class="sidebar-home" href="#/">Academic Affairs</a></div><nav class="sidebar-route-links" aria-label="Page sections">${rows.map(link).join('') || '<span class="aa-doc-region-note">No pages in this section yet.</span>'}</nav><button type="button" class="aa-doc-region-add" data-doc-side-add>+ Add a page here</button></div></aside>`;
+  };
+
+  const docFooterMarkup = () => {
+    const s = siteSettings();
+    const links = (Array.isArray(s.footer_links) ? s.footer_links : []).map((item, i) => `<a class="aa-doc-footer-link" href="${esc(safeUrl(item.url) || '#')}"><span data-doc-footer-label="${i}" contenteditable="true" spellcheck="true">${esc(item.label || '')}</span><span class="aa-doc-mini-tools" contenteditable="false"><span class="aa-doc-mini del" data-doc-footer-remove="${i}" title="Remove this footer link">×</span></span></a>`).join('');
+    return `<footer class="aa-doc-region" data-doc-region="footer"><div class="container footer-inner"><div><div class="footer-name" data-doc-setting="footer_name" contenteditable="true" spellcheck="true">${esc(s.footer_name || '')}</div><div data-doc-setting="footer_label" contenteditable="true" spellcheck="true">${esc(s.footer_label || '')}</div></div><div class="footer-links aa-doc-footer-links">${links}</div><button type="button" class="aa-doc-region-add" data-doc-footer-add>+ Add footer link</button></div></footer>`;
+  };
+
+  const docHomeCard = page => {
+    const accent = String(page.accent || 'navy').replace(/[^a-z0-9_-]/gi, '') || 'navy';
+    const style = /^#[0-9a-f]{6}$/i.test(page.panel_color || '') ? ` style="background-color:${page.panel_color}"` : '';
+    const links = (page.home_links || []).slice(0, 3).map(item => `<li><a href="${esc(safeUrl(item.url) || '#/' + page.slug)}"><span>${esc(item.label || item.title || 'Open page')}</span><b>›</b></a></li>`).join('');
+    return `<article class="resource-card ${accent} aa-doc-card" data-doc-card="${esc(page.slug)}"${style}><span class="aa-doc-card-tools" contenteditable="false"><span class="aa-doc-mini" data-doc-card-move="-1" title="Move this card left">‹</span><span class="aa-doc-mini" data-doc-card-move="1" title="Move this card right">›</span><span class="aa-doc-mini del" data-doc-card-hide title="Remove this card from the home page">×</span></span><a class="card-banner-link" href="#/${esc(page.slug)}" aria-label="${esc(page.title || page.slug)}"><div class="card-banner"><span class="card-icon">${esc(page.icon || '•')}</span><h3>${docPageTag('span', 'title', page.slug, page.title || page.slug, 'aa-doc-card-title', 'Card title')}</h3></div></a><div class="card-content"${style}><p>${docPageTag('span', 'summary', page.slug, page.summary || '', 'aa-doc-card-summary', 'Add a short description')}</p><ul class="quick-links">${links}</ul></div></article>`;
+  };
+  const docHydrateHome = doc => {
+    const grid = doc.querySelector('.aa-doc-home .portal-resource-grid') || doc.querySelector('.portal-resource-grid');
+    if (!grid) return;
+    grid.innerHTML = homeCardPages().map(docHomeCard).join('') || '<div class="aa-doc-empty">No pages are home page cards yet. Use Page ▸ Home page card to add one.</div>';
+  };
+  const docWireHomeHeading = doc => {
+    doc.querySelectorAll('.aa-doc-home .section-title').forEach(el => {
+      el.setAttribute('contenteditable', 'true');
+      el.setAttribute('spellcheck', 'true');
+      el.dataset.docHomeHeading = '';
+    });
+  };
+
   const docPageHtml = (page, blocks) => {
     const s = siteSettings();
     const theme = Object.assign(defaultSettings().theme, s.theme || {});
     const color = (value, fallback) => /^#[0-9a-f]{6}$/i.test(value || '') ? value : fallback;
     const stylesHref = esc(new URL('styles.css', adminBase).href + '?v=20261117-5');
     const meta = `<div class="aa-doc-meta"><h1 class="aa-doc-title" data-doc-meta="title" data-ph="Page title" contenteditable="true" spellcheck="true">${esc(page.title || '')}</h1>${`<p class="aa-doc-summary" data-doc-meta="summary" data-ph="Add a short description — it appears above the page and on cards" contenteditable="true" spellcheck="true">${esc(page.summary || '')}</p>`}</div>`;
-    const body = blocks.map((block, index) => `<div class="aa-doc-block" data-doc-block="${index}" data-doc-type="${esc(block.type)}">${docTools(block, index, page)}${docBlockBody(block, index, page)}</div>`).join('');
+    const body = blocks.map((block, index) => `<div class="aa-doc-block${page.is_home && block.type === 'legacy_html' ? ' aa-doc-home' : ''}" data-doc-block="${index}" data-doc-type="${esc(block.type)}">${docTools(block, index, page)}${docBlockBody(block, index, page)}</div>`).join('');
     const addZone = '<div class="aa-doc-addzone" contenteditable="false"><button type="button" data-doc-act="add-end">+ Add a section</button><span>Text, heading, callout, links, cards, FAQ, image, or embed</span></div>';
     const empty = !blocks.length ? '<div class="aa-doc-empty-page"><strong>This page is empty.</strong>Add the first section below, or paste text into a text section.</div>' : '';
     const themeVars = `:root{--navy:${color(theme.navy, '#0a2240')};--navy2:${color(theme.navy, '#0a2240')};--blue:${color(theme.blue, '#00a0df')};--blueDark:${color(theme.blue, '#00a0df')};--gold:${color(theme.gold, '#c6b784')};--gray:${color(theme.gray, '#b1b1b1')};--page:${color(theme.page, '#f5f6f7')};--panel:${color(theme.panel, '#ffffff')};--line:#d9dde0;--muted:#5d6a74;--ink:#26323b}`;
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><base href="${esc(adminBase.href)}"><link rel="stylesheet" href="${stylesHref}"><style>${themeVars}${docFrameCss}</style><title>${esc(page.title || 'Page')}</title></head><body class="aa-doc-frame"><main id="main-content"><section class="detail-section internal-page aa-doc-page" data-doc-slug="${esc(page.slug)}">${meta}${empty}${body}${addZone}</section></main></body></html>`;
+    const classes = ['aa-doc-frame', page.is_home ? 'aa-route-home' : 'aa-route-page'];
+    if (theme.compact_banner === true) classes.push('aa-compact-banner');
+    if (theme.hide_banner_college_name === true) classes.push('aa-banner-hide-college-name');
+    if (theme.hide_banner_logo === true) classes.push('aa-banner-hide-logo');
+    if (theme.hide_banner_title === true) classes.push('aa-banner-hide-title');
+    if (theme.home_cards_minimal === true) classes.push('aa-home-cards-minimal');
+    if (theme.home_cards_colorless === true) classes.push('aa-home-cards-colorless');
+    if (theme.hide_home_nav === true) classes.push('aa-hide-home-nav');
+    if (theme.show_page_sidebar === false) classes.push('aa-hide-page-sidebar');
+    if (theme.show_link_columns === false) classes.push('aa-hide-link-columns');
+    if (theme.show_module_cards === false) classes.push('aa-hide-module-cards');
+    const hasHeading = /<h[1-3][\s>]/i.test(body);
+    const summary = page.summary && !/cms-summary/.test(body) ? `<p class="cms-summary">${docPageTag('span', 'summary', page.slug, page.summary, '', 'Page description')}</p>` : '';
+    const heading = hasHeading ? '' : `<h1 class="aa-doc-page-title">${docPageTag('span', 'title', page.slug, page.title || '', '', 'Page title')}</h1>`;
+    const main = page.is_home
+      ? `<main id="main-content"><section class="tile-section route-home-content route-home-current" aria-labelledby="portal-title">${body}${empty}${addZone}</section></main>`
+      : `<main id="main-content"><div class="brightspace-shell route-shell route-shell-visible">${docSidebarMarkup(page)}<div class="brightspace-main"><section class="detail-section route-content internal-page is-current" id="${esc(page.slug)}" data-page="${esc(docRootSlug(page))}">${summary}${heading}${empty}${body}${addZone}</section></div></div></main>`;
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1180"><base href="${esc(adminBase.href)}"><link rel="stylesheet" href="${stylesHref}"><style>${themeVars}${docFrameCss}</style><title>${esc(page.title || 'Page')}</title></head><body class="${classes.join(' ')}">${docHeaderMarkup(page)}${docBannerMarkup()}${main}${docFooterMarkup()}</body></html>`;
   };
 
   /* --- selection, inline editing, syncing ---------------------------- */
@@ -782,6 +1009,18 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
   };
   const docElementField = (element, value) => {
     const page = currentPage(); if (!page) return;
+    if (element.dataset.docSetting) { const target = siteSettings(); target[element.dataset.docSetting] = value; return; }
+    if (element.dataset.docPageField) {
+      const target = docPageBySlug(element.dataset.docPageSlug || activeSlug);
+      if (target) target[element.dataset.docPageField] = value;
+      return;
+    }
+    if (element.dataset.docFooterLabel !== undefined && element.dataset.docFooterLabel !== '') {
+      const target = siteSettings();
+      const index = Number(element.dataset.docFooterLabel);
+      if (Array.isArray(target.footer_links) && target.footer_links[index]) target.footer_links[index].label = value;
+      return;
+    }
     if (element.dataset.docMeta) { page[element.dataset.docMeta] = value; return; }
     const wrap = element.closest('[data-doc-block]'); if (!wrap) return;
     const block = activeBlocks[Number(wrap.dataset.docBlock)]; if (!block) return;
@@ -796,7 +1035,14 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
   };
   const docApplyLiveEdit = element => {
     if (!element) return;
-    docElementField(element, element.hasAttribute('data-doc-html') ? '' : docTrim(element.textContent));
+    if (element.hasAttribute('data-doc-html')) { docElementField(element, ''); return; }
+    const heading = element.closest('.section-title');
+    if (heading && heading.closest('.aa-doc-home')) {
+      const wrap = heading.closest('[data-doc-block]');
+      if (wrap) syncHomeHeading(Number(wrap.dataset.docBlock), heading);
+      return;
+    }
+    docElementField(element, docTrim(element.textContent));
   };
   const syncDocEdits = () => {
     if (!docMode) return;
@@ -805,6 +1051,10 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
       const wrap = element.closest('[data-doc-block]');
       const block = wrap ? activeBlocks[Number(wrap.dataset.docBlock)] : null;
       if (block) block.html = clean(element.innerHTML);
+    });
+    doc.querySelectorAll('.aa-doc-home .section-title[contenteditable="true"]').forEach(heading => {
+      const wrap = heading.closest('[data-doc-block]');
+      if (wrap) syncHomeHeading(Number(wrap.dataset.docBlock), heading);
     });
   };
 
@@ -816,9 +1066,16 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     return wrap ? Number(wrap.dataset.docBlock) : -1;
   };
 
+  const docPageMetaOf = page => ({
+    slug: page.slug, title: page.title || '', summary: page.summary || '', nav_label: page.nav_label || '',
+    page_order: Number(page.page_order) || 0, show_in_nav: !!page.show_in_nav, show_home_card: !!page.show_home_card,
+    published: !!page.published, icon: page.icon || '', accent: page.accent || 'navy', panel_color: page.panel_color || '',
+    home_links: clone(page.home_links || []), parent_slug: page.parent_slug || null
+  });
+  const docSettingsOf = () => { const copy = clone(siteSettings()); delete copy.updated_at; delete copy.updated_by; return copy; };
   const docSnapshot = () => {
     const page = currentPage() || {};
-    return { title: page.title || '', summary: page.summary || '', blocks: clone(activeBlocks) };
+    return { title: page.title || '', summary: page.summary || '', blocks: clone(activeBlocks), pages: pages.map(docPageMetaOf), settings: docSettingsOf() };
   };
   const docRecord = label => {
     clearTimeout(docHistoryTimer);
@@ -851,14 +1108,7 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
   };
 
   /* --- rendering ---------------------------------------------------- */
-  const docRenderDocSelect = () => {
-    const select = $('sbDocPageSelect'); if (!select) return;
-    select.innerHTML = pages.map(page => `<option value="${esc(page.slug)}">${esc((page.published ? '' : '◌ ') + (page.parent_slug ? '— ' : '') + (page.title || page.slug))}</option>`).join('');
-    select.value = activeSlug || '';
-  };
-  const docRenderDocs = () => {
-    const box = $('sbDocDocs'); if (!box) return;
-    const term = docSearchTerm.trim().toLowerCase();
+  const docPageRows = () => {
     const rows = [];
     const home = pages.find(page => page.is_home || page.slug === 'home');
     if (home) rows.push({ page: home, depth: 0 });
@@ -867,8 +1117,19 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
       pages.filter(page => page.parent_slug === root.slug).sort(order).forEach(child => rows.push({ page: child, depth: 1 }));
     });
     pages.filter(page => page.parent_slug && !pages.some(candidate => candidate.slug === page.parent_slug)).forEach(page => rows.push({ page, depth: 0 }));
+    return rows;
+  };
+  const docRenderDocSelect = () => {
+    const select = $('sbDocPageSelect'); if (!select) return;
+    select.innerHTML = docPageRows().map(({ page, depth }) => `<option value="${esc(page.slug)}">${esc((page.published ? '' : '◌ ') + (depth ? '— ' : '') + (page.title || page.slug))}</option>`).join('');
+    select.value = activeSlug || '';
+  };
+  const docRenderDocs = () => {
+    const box = $('sbDocDocs'); if (!box) return;
+    const term = docSearchTerm.trim().toLowerCase();
+    const rows = docPageRows();
     const shown = rows.filter(({ page }) => !term || ((page.title || '') + ' ' + (page.nav_label || '') + ' ' + page.slug).toLowerCase().includes(term));
-    box.innerHTML = shown.map(({ page, depth }) => `<button type="button" data-doc-open="${esc(page.slug)}" aria-current="${page.slug === activeSlug}"><span class="doc-dot${page.published ? '' : ' is-draft'}${depth ? ' is-child' : ''}"></span><span class="doc-label">${esc(page.title || page.slug)}</span></button>`).join('') || '<p class="doc-hint">No pages match that search.</p>';
+    box.innerHTML = shown.map(({ page, depth }, position) => `<button type="button" class="doc-slide" data-doc-open="${esc(page.slug)}" aria-current="${page.slug === activeSlug}" title="${esc(page.title || page.slug)}"><span class="doc-slide-num">${position + 1}</span><span class="doc-slide-body"><span class="doc-slide-title">${esc(page.title || page.slug)}</span><span class="doc-slide-route">${esc(depth ? '— ' + (page.is_home ? '' : pageRoute(page)) : pageRoute(page))}</span></span><span class="doc-slide-state${page.published ? '' : ' is-draft'}" aria-hidden="true"></span></button>`).join('') || '<p class="doc-hint">No pages match that search.</p>';
     const count = $('sbDocDocCount'); if (count) count.textContent = pages.length;
   };
   const docRenderOutline = () => {
@@ -899,6 +1160,11 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
   const docRenderPanel = () => {
     const box = $('sbDocPanel'); if (!box) return;
     const page = currentPage(); if (!page) { box.innerHTML = ''; return; }
+    if (docRegion === 'card' && docCardSlug) { docCardPanel(box); return; }
+    if (docRegion === 'banner') { docBannerPanel(box); return; }
+    if (docRegion === 'nav') { docNavPanel(box); return; }
+    if (docRegion === 'sidebar') { docSidebarPanel(box); return; }
+    if (docRegion === 'footer') { docFooterPanel(box); return; }
     const block = docSelected >= 0 ? activeBlocks[docSelected] : null;
     if (!block) {
       box.innerHTML = `<div class="doc-panel-head"><p>Page</p><h3>${esc(page.title || 'Untitled page')}</h3></div><div class="doc-panel-body"><div class="doc-facts"><div><span>Route</span><strong>${esc(pageRoute(page))}</strong></div><div><span>Sections</span><strong>${activeBlocks.length}</strong></div><div><span>Status</span><strong>${page.published ? 'Published' : 'Draft'}</strong></div></div><p class="doc-hint">Click a section to change its settings, or type directly in the page. The title and summary are editable too.</p><button type="button" class="doc-wide-btn" data-doc-classic="page">Page settings in the classic builder</button><button type="button" class="doc-wide-btn" data-doc-classic="preview">Open the classic preview</button></div>`;
@@ -981,14 +1247,17 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     const page = currentPage(); if (!page) return;
     let words = 0;
     const doc = docFrameDoc();
-    const copy = docPageEl(doc)?.cloneNode(true);
+    const copy = doc?.querySelector('.detail-section')?.cloneNode(true) || doc?.querySelector('.route-home-content')?.cloneNode(true);
     if (copy) {
-      copy.querySelectorAll('.aa-doc-tools,.aa-doc-addzone,.aa-doc-inlinehint').forEach(node => node.remove());
+      copy.querySelectorAll('.aa-doc-tools,.aa-doc-addzone,.aa-doc-inlinehint,.aa-doc-card-tools,.aa-doc-mini-tools,.aa-doc-region-tools,.aa-doc-region-add').forEach(node => node.remove());
       words = docTrim(copy.textContent).split(' ').filter(Boolean).length;
     }
     const wordsEl = $('sbDocWords'); if (wordsEl) wordsEl.textContent = words === 1 ? '1 word' : words + ' words';
     const selectionEl = $('sbDocSelection');
-    if (selectionEl) selectionEl.textContent = docSelected >= 0 && activeBlocks[docSelected] ? 'Section ' + (docSelected + 1) + ' of ' + activeBlocks.length + ' · ' + blockName(activeBlocks[docSelected].type) : 'No section selected';
+    if (selectionEl) selectionEl.textContent = docRegion === 'card' ? 'Home card · ' + (docPageBySlug(docCardSlug)?.title || docCardSlug)
+      : docRegion ? ({ banner: 'Site banner', nav: 'Top navigation', sidebar: 'Page sidebar', footer: 'Footer' }[docRegion] || 'Page')
+      : docSelected >= 0 && activeBlocks[docSelected] ? 'Section ' + (docSelected + 1) + ' of ' + activeBlocks.length + ' · ' + blockName(activeBlocks[docSelected].type)
+      : 'Page · click anything to edit it';
     const state = $('sbDocSaveState');
     if (state) { state.textContent = dirty ? 'Unsaved changes' : 'All changes saved'; state.classList.toggle('is-dirty', dirty); }
     const route = $('sbDocRoute'); if (route) route.textContent = pageRoute(page);
@@ -998,18 +1267,40 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     const doc = docFrameDoc(); if (!doc) return;
     doc.querySelectorAll('[data-doc-block]').forEach(wrap => {
       const index = Number(wrap.dataset.docBlock);
-      wrap.classList.toggle('is-selected', index === docSelected);
+      wrap.classList.toggle('is-selected', index === docSelected && !docRegion);
       wrap.classList.toggle('is-editing', !!wrap.querySelector(':focus'));
     });
+    doc.querySelectorAll('[data-doc-region]').forEach(el => el.classList.toggle('is-selected-region', el.dataset.docRegion === docRegion));
+    doc.querySelectorAll('[data-doc-card]').forEach(el => el.classList.toggle('is-selected-card', docRegion === 'card' && el.dataset.docCard === docCardSlug));
   };
   const docSetSelection = index => {
     if (index >= activeBlocks.length) index = -1;
-    if (index === docSelected) { docPaintSelection(); docUpdateStatus(); return; }
+    if (index >= 0) { docRegion = ''; docCardSlug = ''; }
+    if (index === docSelected && !docRegion) { docPaintSelection(); docUpdateStatus(); return; }
     docSelected = index;
     docPaintSelection();
     docRenderOutline();
     docRenderPanel();
     docUpdateStatus();
+  };
+  const docPaintChrome = () => {
+    docPaintSelection();
+    docRenderOutline();
+    docRenderPanel();
+    docUpdateStatus();
+  };
+  const docSelectRegion = (region, slug) => {
+    docSelected = -1;
+    docRegion = region || '';
+    docCardSlug = '';
+    docSideSlug = region === 'sidebar' && slug ? slug : '';
+    docPaintChrome();
+  };
+  const docSelectCard = slug => {
+    docSelected = -1;
+    docRegion = 'card';
+    docCardSlug = slug || '';
+    docPaintChrome();
   };
 
   const docRenderChrome = () => {
@@ -1017,6 +1308,8 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     docRenderDocs();
     docRenderOutline();
     docRenderPanel();
+    docSyncRibbon();
+    docSetTab(docTab);
     docUpdateStatus();
     docUpdateHistory();
   };
@@ -1056,10 +1349,12 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     frame.onload = () => {
       docWireFrame();
       docMeasure();
+      docApplyZoom();
       docPaintSelection();
       if (stage) stage.scrollTop = scroll;
       docRefreshToolbar();
       docUpdateStatus();
+      docSyncRibbon();
       if (typeof focusIndex === 'number' && focusIndex >= 0) { docScrollToBlock(focusIndex, true); docFocusBlock(focusIndex); }
     };
     frame.srcdoc = docPageHtml(page, activeBlocks);
@@ -1130,15 +1425,22 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
   const docRestoreState = message => {
     const entry = docHistory.stack[docHistory.index], page = currentPage();
     if (!entry || !page) return;
+    if (Array.isArray(entry.state.pages)) pages.forEach(target => {
+      const meta = entry.state.pages.find(item => item.slug === target.slug);
+      if (meta) Object.assign(target, meta);
+    });
+    if (entry.state.settings) settings = Object.assign({}, settings, clone(entry.state.settings));
     page.title = entry.state.title;
     page.summary = entry.state.summary;
     activeBlocks = clone(entry.state.blocks);
-    if (docSelected >= activeBlocks.length) docSelected = activeBlocks.length - 1;
+    if (docSelected >= activeBlocks.length) { docSelected = activeBlocks.length - 1; docRegion = ''; docCardSlug = ''; }
     dirty = true;
     markDirty();
     docRenderPage();
+    docRenderDocs();
     docRenderOutline();
     docRenderPanel();
+    docSyncRibbon();
     docUpdateStatus();
     docUpdateHistory();
     docNotice(message);
@@ -1289,6 +1591,7 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
   const docWireFrame = () => {
     const doc = docFrameDoc(); if (!doc || !doc.body) return;
     doc.body.classList.add('aa-doc-frame');
+    if (currentPage()?.is_home) { docHydrateHome(doc); docWireHomeHeading(doc); }
 
     doc.addEventListener('click', event => {
       const target = event.target.nodeType === 1 ? event.target : event.target.parentElement;
@@ -1309,10 +1612,38 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
         return;
       }
       if (target.closest('.aa-doc-menu')) return;
+      const chromeTool = target.closest('[data-doc-card-hide],[data-doc-card-move],[data-doc-side-hide],[data-doc-side-move],[data-doc-nav-hide],[data-doc-nav-move],[data-doc-banner-hide],[data-doc-banner-show],[data-doc-banner-design],[data-doc-side-add],[data-doc-nav-add],[data-doc-footer-remove],[data-doc-footer-add]');
+      if (chromeTool) {
+        event.preventDefault(); event.stopPropagation();
+        docChromeAction(chromeTool);
+        return;
+      }
+      const card = target.closest('[data-doc-card]');
+      if (card) {
+        event.preventDefault();
+        docSelectCard(card.dataset.docCard);
+        docSaveSelection();
+        return;
+      }
+      const navLink = target.closest('[data-doc-nav]');
+      const sideLink = target.closest('[data-doc-side]');
+      if (navLink && target.closest('[contenteditable="true"]')) { event.preventDefault(); docSelectRegion('nav', navLink.dataset.docNav); docSaveSelection(); return; }
+      if (sideLink && target.closest('[contenteditable="true"]')) { event.preventDefault(); docSelectRegion('sidebar', sideLink.dataset.docSide); docSaveSelection(); return; }
+      if (target.closest('[data-doc-footer-label][contenteditable="true"]')) { event.preventDefault(); docSelectRegion('footer'); docSaveSelection(); return; }
+      const region = target.closest('[data-doc-region]');
+      if (region && !target.closest('[contenteditable="true"]')) {
+        event.preventDefault();
+        docSelectRegion(region.dataset.docRegion, navLink?.dataset.docNav || sideLink?.dataset.docSide || '');
+        return;
+      }
       if (target.closest('a')) event.preventDefault();
       const wrap = target.closest('[data-doc-block]');
       if (wrap) { docSetSelection(Number(wrap.dataset.docBlock)); docSaveSelection(); return; }
+      docRegion = '';
+      docCardSlug = '';
       docSetSelection(-1);
+      docPaintSelection();
+      docRenderPanel();
     }, true);
 
     doc.addEventListener('input', event => {
@@ -1419,6 +1750,8 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     syncInlineEdits();
     docMode = true;
     docSelected = -1;
+    docRegion = '';
+    docCardSlug = '';
     docCaret = null;
     docSearchTerm = '';
     const search = $('sbDocSearch'); if (search) search.value = '';
@@ -1426,8 +1759,10 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     const editor = $('sbDocEditor');
     if (editor) { editor.hidden = false; editor.removeAttribute('aria-hidden'); }
     docResetHistory();
+    docCaptureBase();
     docRenderChrome();
     docRenderPage();
+    docApplyZoom();
     docCloseInsertMenu();
     docCloseDialog(null);
     docNotice('');
@@ -1436,6 +1771,8 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     if (!docMode) return;
     syncDocEdits();
     docMode = false;
+    docRegion = '';
+    docCardSlug = '';
     docCaret = null;
     docCloseFrameMenus();
     docCloseInsertMenu();
@@ -1449,12 +1786,11 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
   };
   const saveDocument = async publish => {
     if (!currentPage()) return;
-    syncDocEdits();
     const state = $('sbDocSaveState');
     if (state) { state.textContent = publish ? 'Publishing…' : 'Saving…'; state.classList.remove('is-dirty'); }
-    await savePage(publish);
+    const done = await docSaveAll(publish);
     if (!docMode) return;
-    docNotice($('sbStatus')?.textContent || '');
+    docNotice(done ? (publish ? 'Published. The live site is up to date.' : 'Draft saved.') : ($('sbStatus')?.textContent || 'Could not save every change.'), !done);
     docUpdateStatus();
   };
 
@@ -1490,6 +1826,19 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
       if (event.target.closest('button')) event.preventDefault();
     });
     editor.addEventListener('click', event => {
+      const tab = event.target.closest('[data-doc-tab]');
+      if (tab) { docSetTab(tab.dataset.docTab); return; }
+      const variant = event.target.closest('[data-doc-variant]');
+      if (variant) { docSetTheme('banner_variant', variant.dataset.docVariant); return; }
+      const toggle = event.target.closest('[data-doc-toggle]');
+      if (toggle) { docToggleTheme(toggle.dataset.docToggle); return; }
+      const pageToggle = event.target.closest('[data-doc-pagetoggle]');
+      if (pageToggle) { docTogglePage(pageToggle.dataset.docPagetoggle); return; }
+      const pageAction = event.target.closest('[data-doc-pageaction]');
+      if (pageAction) { docPageAction(pageAction.dataset.docPageaction); return; }
+      const zoomButton = event.target.closest('[data-doc-zoom]');
+      if (zoomButton) { docZoomStep(zoomButton.dataset.docZoom); return; }
+      if (event.target.closest('[data-doc-design-more]')) { syncDocEdits(); closeDocumentEditor(); editSettings(); return; }
       const command = event.target.closest('[data-doc-command]');
       if (command) { docCommand(command.dataset.docCommand); return; }
       const align = event.target.closest('[data-doc-align]');
@@ -1503,7 +1852,7 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
       if (blockAction) { docBlockAction(blockAction.dataset.docBlockAction); return; }
       if (event.target.closest('#sbDocInsertBtn')) { docToggleInsertMenu(); return; }
       const insert = event.target.closest('[data-doc-insert]');
-      if (insert) { docInsert(insert.dataset.docInsert, docInsertAt); docCloseInsertMenu(); return; }
+      if (insert) { docInsert(insert.dataset.docInsert, docSelected >= 0 ? docSelected + 1 : activeBlocks.length); docCloseInsertMenu(); return; }
       if (event.target.closest('#sbDocAddSection')) { docShowInsertMenu($('sbDocAddSection'), activeBlocks.length); return; }
       const open = event.target.closest('[data-doc-open]');
       if (open) { if (open.dataset.docOpen !== activeSlug) navigateTo(open.dataset.docOpen); return; }
@@ -1527,6 +1876,20 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     });
     $('sbDocStyle')?.addEventListener('change', event => { docExec('formatBlock', '<' + event.target.value + '>'); docFrameWin()?.focus(); });
     $('sbDocSearch')?.addEventListener('input', event => { docSearchTerm = event.target.value || ''; docRenderDocs(); });
+    editor.addEventListener('change', event => {
+      const color = event.target.closest('[data-doc-theme-color]');
+      if (color) { docSetTheme(color.dataset.docThemeColor, color.value); return; }
+      const pageInput = event.target.closest('[data-doc-pageinput]');
+      if (pageInput) docCommitPageField(pageInput.dataset.docPageinput, pageInput.value);
+    });
+    editor.addEventListener('input', event => {
+      const pageInput = event.target.closest('[data-doc-pageinput]');
+      if (!pageInput) return;
+      const page = currentPage(); if (!page) return;
+      page[pageInput.dataset.docPageinput] = pageInput.value;
+      markDirty();
+      docScheduleRecord();
+    });
     $('sbDocDialogForm')?.addEventListener('submit', event => {
       event.preventDefault();
       const values = {};
@@ -1537,8 +1900,360 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     document.addEventListener('click', event => {
       if (!event.target.closest('#sbDocInsertMenu') && !event.target.closest('#sbDocInsertBtn')) docCloseInsertMenu();
     });
+    window.addEventListener('resize', () => { if (docMode) docApplyZoom(); });
   };
 
+
+  /* --- design, pages and chrome panels -------------------------------- */
+  const docSetTab = name => {
+    docTab = name;
+    document.querySelectorAll('#sbDocEditor [data-doc-tab]').forEach(button => {
+      const on = button.dataset.docTab === name;
+      button.classList.toggle('is-active', on);
+      button.setAttribute('aria-selected', String(on));
+    });
+    document.querySelectorAll('#sbDocEditor [data-doc-tab-panel]').forEach(panel => { panel.hidden = panel.dataset.docTabPanel !== name; });
+    docSyncRibbon();
+  };
+  const docSyncRibbon = () => {
+    const page = currentPage(), theme = docTheme();
+    const setValue = (selector, value) => { const input = document.querySelector(selector); if (input && document.activeElement !== input) input.value = value; };
+    setValue('#sbDocPageTitle', page?.title || '');
+    setValue('#sbDocPageSummary', page?.summary || '');
+    setValue('#sbDocPageNav', page?.nav_label || '');
+    document.querySelectorAll('#sbDocEditor [data-doc-variant]').forEach(button => {
+      const on = button.dataset.docVariant === normalizeBannerVariant(theme.banner_variant);
+      button.classList.toggle('is-active', on);
+      button.setAttribute('aria-pressed', String(on));
+    });
+    document.querySelectorAll('#sbDocEditor [data-doc-theme-color]').forEach(input => {
+      if (document.activeElement !== input) input.value = hexColor(theme[input.dataset.docThemeColor], '#ffffff');
+    });
+    document.querySelectorAll('#sbDocEditor [data-doc-toggle]').forEach(button => {
+      const key = button.dataset.docToggle;
+      const on = key === 'show_page_sidebar' ? theme.show_page_sidebar !== false : key === 'hide_banner' ? theme.hide_banner === true : theme[key] === true;
+      button.classList.toggle('is-active', on);
+      button.setAttribute('aria-pressed', String(on));
+    });
+    document.querySelectorAll('#sbDocEditor [data-doc-pagetoggle]').forEach(button => {
+      const key = button.dataset.docPagetoggle;
+      const on = key === 'published' ? !!page?.published : key === 'show_in_nav' ? !!page?.show_in_nav : !!page?.show_home_card;
+      button.classList.toggle('is-active', on);
+      button.setAttribute('aria-pressed', String(on));
+    });
+    const position = $('sbDocPagePos');
+    if (position) { const rows = docPageRows(); position.textContent = 'Page ' + (Math.max(0, rows.findIndex(row => row.page.slug === activeSlug)) + 1) + ' of ' + (rows.length || pages.length); }
+  };
+  const docSetTheme = (key, value) => {
+    const target = siteSettings();
+    target.theme = Object.assign({}, defaultSettings().theme, target.theme || {});
+    target.theme[key] = value;
+    markDirty();
+    docRecord('Changed ' + key.replace(/_/g, ' '));
+    docRenderPage();
+    docRenderPanel();
+    docSyncRibbon();
+    docUpdateStatus();
+  };
+  const docToggleTheme = key => {
+    const theme = docTheme();
+    const on = key === 'show_page_sidebar' ? theme.show_page_sidebar !== false : theme[key] === true;
+    docSetTheme(key, !on);
+  };
+  const docTogglePage = key => {
+    const page = currentPage(); if (!page) return;
+    if (key === 'published') page.published = !page.published;
+    else if (key === 'show_in_nav') page.show_in_nav = !page.show_in_nav;
+    else page.show_home_card = !page.show_home_card;
+    markDirty();
+    docRecord('Changed page visibility');
+    docRenderPage();
+    docRenderDocs();
+    docSyncRibbon();
+    docUpdateStatus();
+    docNotice(key === 'show_home_card' ? (page.show_home_card ? 'This page is now a home page card.' : 'Card removed from the home page.') : key === 'show_in_nav' ? (page.show_in_nav ? 'Added to the top navigation.' : 'Removed from the top navigation.') : (page.published ? 'Page published.' : 'Page moved to drafts.'));
+  };
+  const docCommitPageField = (field, value) => {
+    const page = currentPage(); if (!page) return;
+    page[field] = value;
+    markDirty();
+    docRecord('Changed the page ' + field.replace(/_/g, ' '));
+    docRenderPage();
+    docRenderDocs();
+    docRenderOutline();
+    docSyncRibbon();
+    docUpdateStatus();
+  };
+  const docZoomStep = step => {
+    const stage = $('sbDocStage'); if (!stage) return;
+    const fit = Math.max(0.35, Math.min(1, (stage.clientWidth - 60) / 1180));
+    const current = docZoom === 'fit' ? fit : Number(docZoom) || 1;
+    if (step === 'fit') docZoom = 'fit';
+    else docZoom = String(Math.round(Math.max(0.35, Math.min(1.6, current + (step === 'in' ? 0.1 : -0.1))) * 100) / 100);
+    docApplyZoom();
+  };
+  const docEditPage = (slug, mutate, label) => {
+    const target = docPageBySlug(slug); if (!target) return;
+    mutate(target);
+    markDirty();
+    docRecord(label);
+    docRenderPage();
+    docRenderDocs();
+    docRenderOutline();
+    docRenderPanel();
+    docSyncRibbon();
+    docUpdateStatus();
+  };
+  const docMoveCard = (slug, delta) => {
+    const list = homeCardPages();
+    const from = list.findIndex(page => page.slug === slug), to = from + delta;
+    if (from < 0 || to < 0 || to >= list.length) { docNotice('That card is already at the edge of the grid.', true); return; }
+    const orders = list.map(page => Number(page.page_order) || 0);
+    list.splice(to, 0, list.splice(from, 1)[0]);
+    list.forEach((page, index) => { page.page_order = orders[index]; });
+    markDirty();
+    docRecord('Reordered home cards');
+    docRenderPage();
+    docRenderDocs();
+    docRenderPanel();
+    docUpdateStatus();
+  };
+  const docMovePageWithin = (slug, delta, filter) => {
+    const list = pages.filter(filter).sort(order);
+    const from = list.findIndex(page => page.slug === slug), to = from + delta;
+    if (from < 0 || to < 0 || to >= list.length) { docNotice('That page is already at the edge.', true); return; }
+    const orders = list.map(page => Number(page.page_order) || 0);
+    list.splice(to, 0, list.splice(from, 1)[0]);
+    list.forEach((page, index) => { page.page_order = orders[index]; });
+    markDirty();
+    docRecord('Reordered pages');
+    docRenderPage();
+    docRenderDocs();
+    docRenderOutline();
+    docRenderPanel();
+    docUpdateStatus();
+  };
+  const docNewPage = parent => {
+    syncDocEdits();
+    docTab = 'page';
+    startDraft(parent || null, !!parent);
+    docSetTab('page');
+    setTimeout(() => { const input = $('sbDocPageTitle'); if (input) { input.focus(); input.select(); } }, 40);
+  };
+  const docPageAction = action => {
+    const page = currentPage(); if (!page) return;
+    if (action === 'new') { docNewPage(null); return; }
+    if (action === 'newchild') { docNewPage(page.is_home ? null : docRootSlug(page)); return; }
+    if (action === 'delete') { deleteActivePage(); return; }
+    if (action === 'up' || action === 'down') docMovePageWithin(activeSlug, action === 'up' ? -1 : 1, candidate => (candidate.parent_slug || null) === (page.parent_slug || null) && !candidate.is_home);
+  };
+
+  const docChromeAction = element => {
+    const dataset = element.dataset;
+    if (dataset.docCardHide !== undefined) {
+      const slug = element.closest('[data-doc-card]')?.dataset.docCard;
+      docEditPage(slug, page => { page.show_home_card = false; }, 'Removed a home card');
+      docNotice('Card removed from the home page. Press Ctrl+Z to undo.');
+      return;
+    }
+    if (dataset.docCardMove !== undefined) {
+      docMoveCard(element.closest('[data-doc-card]')?.dataset.docCard, Number(dataset.docCardMove));
+      return;
+    }
+    if (dataset.docNavHide !== undefined) {
+      docEditPage(element.closest('[data-doc-nav]')?.dataset.docNav, page => { page.show_in_nav = false; }, 'Removed a navigation link');
+      docNotice('Removed from the top navigation. Press Ctrl+Z to undo.');
+      return;
+    }
+    if (dataset.docNavMove !== undefined) {
+      docMovePageWithin(element.closest('[data-doc-nav]')?.dataset.docNav, Number(dataset.docNavMove), page => !page.parent_slug && !page.is_home && page.show_in_nav);
+      return;
+    }
+    if (dataset.docSideMove !== undefined) {
+      const page = currentPage();
+      docMovePageWithin(element.closest('[data-doc-side]')?.dataset.docSide, Number(dataset.docSideMove), candidate => candidate.parent_slug === docRootSlug(page));
+      return;
+    }
+    if (dataset.docSideHide !== undefined) {
+      const slug = element.closest('[data-doc-side]')?.dataset.docSide;
+      if (slug === activeSlug) { docNotice('Move the page you are editing with Page ▸ Published instead.', true); return; }
+      docEditPage(slug, page => { page.published = false; }, 'Removed a sidebar page');
+      docNotice('Page moved to drafts. Press Ctrl+Z to undo.');
+      return;
+    }
+    if (dataset.docSideAdd !== undefined) { docNewPage(docRootSlug(currentPage())); return; }
+    if (dataset.docNavAdd !== undefined) { docNewPage(null); return; }
+    if (dataset.docBannerHide !== undefined) { docSetTheme('hide_banner', docTheme().hide_banner !== true); return; }
+    if (dataset.docBannerShow !== undefined) { docSetTheme('hide_banner', false); return; }
+    if (dataset.docBannerDesign !== undefined) { docSetTab('design'); docSelectRegion('banner'); return; }
+    if (dataset.docFooterRemove !== undefined) {
+      const target = siteSettings();
+      if (!Array.isArray(target.footer_links)) return;
+      target.footer_links.splice(Number(dataset.docFooterRemove), 1);
+      markDirty(); docRecord('Removed a footer link'); docRenderPage(); docRenderPanel(); docUpdateStatus();
+      return;
+    }
+    if (dataset.docFooterAdd !== undefined) {
+      docOpenDialog('Add a footer link', [{ key: 'label', label: 'Label', placeholder: 'Faculty resources' }, { key: 'url', label: 'Link address', placeholder: 'https:// or #/page' }], 'Add link').then(values => {
+        if (!values) return;
+        const target = siteSettings();
+        if (!Array.isArray(target.footer_links)) target.footer_links = [];
+        target.footer_links.push({ label: values.label || 'New link', url: cleanUrl(values.url) || '' });
+        markDirty(); docRecord('Added a footer link'); docRenderPage(); docRenderPanel(); docUpdateStatus();
+      });
+    }
+  };
+
+  const docMetaKey = page => page.slug + '|' + JSON.stringify(docPageMetaOf(page));
+  const docSettingsComparable = () => { const row = settingsRowFrom(siteSettings()); delete row.updated_by; delete row.updated_at; return JSON.stringify(row); };
+  const docCaptureBase = () => { docBasePages = pages.map(docMetaKey).join('\n'); docBaseSettings = docSettingsComparable(); };
+  const docSaveAll = async publish => {
+    const page = currentPage(); if (!page) return false;
+    syncDocEdits();
+    const base = new Map(docBasePages.split('\n').filter(Boolean).map(line => { const cut = line.indexOf('|'); return [line.slice(0, cut), line.slice(cut + 1)]; }));
+    const others = pages.filter(candidate => candidate !== page && candidate.slug && base.get(candidate.slug) !== JSON.stringify(docPageMetaOf(candidate)));
+    const settingsChanged = docSettingsComparable() !== docBaseSettings;
+    for (const other of others) {
+      const { error } = await sb.from('aa_site_pages').update(pageRowFrom(other, other.slug)).eq('slug', other.slug);
+      if (error) { status('Could not save “' + (other.title || other.slug) + '”: ' + error.message, true); return false; }
+    }
+    if (!(await savePage(publish))) return false;
+    if (settingsChanged) await saveSettings();
+    docCaptureBase();
+    return true;
+  };
+
+  const docBannerPanel = box => {
+    const s = siteSettings(), theme = docTheme();
+    const hidden = theme.hide_banner === true;
+    box.innerHTML = `${docPanelHead('Site banner', 'Header and banner')}<div class="doc-panel-body"><p class="doc-hint">The banner and header appear on every page. These changes are site-wide and save with Publish.</p><div class="doc-variant-grid">${bannerVariants.map(v => `<button type="button" class="doc-variant-btn${theme.banner_variant === v.value ? ' is-active' : ''}" data-panel-variant="${v.value}" aria-pressed="${theme.banner_variant === v.value}"><span class="doc-variant-thumb doc-variant-${v.value}"${bannerThumbStyle(v.value)}>${bannerThumb(v.value)}</span><strong>${esc(v.label)}</strong></button>`).join('')}</div><label class="doc-field"><span>Small label</span><input data-banner-field="hero_eyebrow" value="${esc(s.hero_eyebrow || '')}"></label><label class="doc-field"><span>Banner title</span><input data-banner-field="hero_title" value="${esc(s.hero_title || '')}"></label><label class="doc-field"><span>Banner description</span><textarea rows="3" data-banner-field="hero_description">${esc(s.hero_description || '')}</textarea></label><label class="doc-field"><span>Background image</span><input data-banner-field="hero_image_url" value="${esc(s.hero_image_url || '')}" placeholder="https://…"></label><label class="doc-field"><span>Logo image</span><input data-banner-field="logo_url" value="${esc(s.logo_url || '')}" placeholder="https://…"></label><div class="doc-panel-checks">${[['compact_banner', 'Compact banner'], ['hide_banner_college_name', 'Hide the college name text'], ['hide_banner_logo', 'Hide the logo'], ['hide_banner_title', 'Hide the page title']].map(([key, label]) => `<label><input type="checkbox" data-banner-toggle="${key}"${theme[key] === true ? ' checked' : ''}> ${label}</label>`).join('')}</div><button type="button" class="doc-wide-btn" data-banner-hide>${hidden ? 'Put the banner back' : 'Remove the banner from every page'}</button><button type="button" class="doc-wide-btn" data-doc-classic="settings">All site settings</button></div>`;
+    box.querySelectorAll('[data-banner-field]').forEach(input => {
+      const key = input.dataset.bannerField;
+      const apply = () => { const target = siteSettings(); target[key] = input.value; markDirty(); };
+      input.addEventListener('input', apply);
+      input.addEventListener('change', () => { apply(); docRecord('Changed the banner'); docRenderPage(); docUpdateStatus(); });
+    });
+    box.querySelectorAll('[data-banner-toggle]').forEach(input => input.addEventListener('change', () => docSetTheme(input.dataset.bannerToggle, input.checked)));
+    box.querySelectorAll('[data-panel-variant]').forEach(button => button.addEventListener('click', () => docSetTheme('banner_variant', button.dataset.panelVariant)));
+    box.querySelector('[data-banner-hide]')?.addEventListener('click', () => docSetTheme('hide_banner', docTheme().hide_banner !== true));
+    box.querySelector('[data-doc-classic="settings"]')?.addEventListener('click', () => { syncDocEdits(); closeDocumentEditor(); editSettings(); });
+  };
+
+  const docNavPanel = box => {
+    const roots = pages.filter(page => !page.parent_slug && !page.is_home).sort(order);
+    const rows = roots.map((page, index) => `<div class="doc-item"><div class="doc-item-head"><span>${esc(page.nav_label || page.title)}</span><span class="doc-item-btns"><button type="button" data-panel-nav-up="${esc(page.slug)}"${index === 0 ? ' disabled' : ''}>↑</button><button type="button" data-panel-nav-down="${esc(page.slug)}"${index === roots.length - 1 ? ' disabled' : ''}>↓</button><button type="button" class="del" data-panel-nav-hide="${esc(page.slug)}" title="Remove from the top navigation">×</button></span></div><label class="doc-field"><span>Navigation label</span><input data-panel-nav-label="${esc(page.slug)}" value="${esc(page.nav_label || page.title)}"></label><label class="doc-checkbox"><input type="checkbox" data-panel-nav-show="${esc(page.slug)}"${page.show_in_nav ? ' checked' : ''}> Show in the top navigation</label></div>`).join('');
+    box.innerHTML = `${docPanelHead('Header', 'Top navigation')}<div class="doc-panel-body"><p class="doc-hint">The links across the top of every page. Rename them here, reorder them, or turn them off. The home page hides the whole bar while “Home nav” is off in Design.</p>${rows || '<p class="doc-hint">No top-level pages yet.</p>'}<button type="button" class="doc-wide-btn" data-doc-newpage>+ Add a page to the navigation</button></div>`;
+    box.querySelectorAll('[data-panel-nav-label]').forEach(input => {
+      const slug = input.dataset.panelNavLabel;
+      const apply = () => { const target = docPageBySlug(slug); if (target) { target.nav_label = input.value; markDirty(); } };
+      input.addEventListener('input', apply);
+      input.addEventListener('change', () => { apply(); docRecord('Renamed a navigation link'); docRenderPage(); docRenderPanel(); });
+    });
+    box.querySelectorAll('[data-panel-nav-show]').forEach(input => input.addEventListener('change', () => docEditPage(input.dataset.panelNavShow, page => { page.show_in_nav = input.checked; }, 'Changed navigation visibility')));
+    box.querySelectorAll('[data-panel-nav-up],[data-panel-nav-down]').forEach(button => button.addEventListener('click', () => {
+      const slug = button.dataset.panelNavUp || button.dataset.panelNavDown;
+      docMovePageWithin(slug, button.dataset.panelNavUp ? -1 : 1, page => !page.parent_slug && !page.is_home && page.show_in_nav);
+    }));
+    box.querySelectorAll('[data-panel-nav-hide]').forEach(button => button.addEventListener('click', () => docEditPage(button.dataset.panelNavHide, page => { page.show_in_nav = false; }, 'Removed a navigation link')));
+    box.querySelector('[data-doc-newpage]')?.addEventListener('click', () => docNewPage(null));
+  };
+
+  const docSidebarPanel = box => {
+    const page = currentPage(), rootSlug = docRootSlug(page);
+    const root = docPageBySlug(rootSlug);
+    const children = pages.filter(candidate => candidate.parent_slug === rootSlug).sort(order);
+    const items = [...(root ? [root] : []), ...children];
+    const rows = items.map((item, index) => `<div class="doc-item"><div class="doc-item-head"><span>${index === 0 ? 'Section page' : 'Page ' + index}${item.published ? '' : ' · draft'}</span><span class="doc-item-btns"><button type="button" data-panel-side-up="${esc(item.slug)}"${index < 2 ? ' disabled' : ''}>↑</button><button type="button" data-panel-side-down="${esc(item.slug)}"${index === 0 || index === items.length - 1 ? ' disabled' : ''}>↓</button><button type="button" class="del" data-panel-side-hide="${esc(item.slug)}" title="Move this page to drafts">×</button></span></div><label class="doc-field"><span>Sidebar label</span><input data-panel-side-label="${esc(item.slug)}" value="${esc(item.nav_label || item.title)}"></label><label class="doc-checkbox"><input type="checkbox" data-panel-side-published="${esc(item.slug)}"${item.published ? ' checked' : ''}> Published on the public site</label></div>`).join('');
+    box.innerHTML = `${docPanelHead('Page sidebar', (root?.nav_label || root?.title || 'Section') + ' links')}<div class="doc-panel-body"><p class="doc-hint">This sidebar lists the section page and everything inside it. Rename or reorder the links; removing a page moves it to drafts so it leaves the public site.</p>${rows || '<p class="doc-hint">This section has no pages.</p>'}<button type="button" class="doc-wide-btn" data-doc-side-add-new>+ Add a page to this section</button></div>`;
+    box.querySelectorAll('[data-panel-side-label]').forEach(input => {
+      const slug = input.dataset.panelSideLabel;
+      const apply = () => { const target = docPageBySlug(slug); if (target) { target.nav_label = input.value; markDirty(); } };
+      input.addEventListener('input', apply);
+      input.addEventListener('change', () => { apply(); docRecord('Renamed a sidebar link'); docRenderPage(); docRenderPanel(); });
+    });
+    box.querySelectorAll('[data-panel-side-published]').forEach(input => input.addEventListener('change', () => docEditPage(input.dataset.panelSidePublished, target => { target.published = input.checked; }, 'Changed page status')));
+    box.querySelectorAll('[data-panel-side-up],[data-panel-side-down]').forEach(button => button.addEventListener('click', () => {
+      const slug = button.dataset.panelSideUp || button.dataset.panelSideDown;
+      docMovePageWithin(slug, button.dataset.panelSideUp ? -1 : 1, candidate => candidate.parent_slug === rootSlug);
+    }));
+    box.querySelectorAll('[data-panel-side-hide]').forEach(button => button.addEventListener('click', () => {
+      const slug = button.dataset.panelSideHide;
+      if (slug === activeSlug) { docNotice('Move the page you are editing with Page ▸ Published instead.', true); return; }
+      docEditPage(slug, target => { target.published = false; }, 'Removed a sidebar page');
+    }));
+    box.querySelector('[data-doc-side-add-new]')?.addEventListener('click', () => docNewPage(rootSlug));
+  };
+
+  const docFooterPanel = box => {
+    const s = siteSettings();
+    if (!Array.isArray(s.footer_links)) s.footer_links = [];
+    const rows = s.footer_links.map((item, index) => `<div class="doc-item"><div class="doc-item-head"><span>Link ${index + 1}</span><span class="doc-item-btns"><button type="button" data-panel-footer-up="${index}"${index === 0 ? ' disabled' : ''}>↑</button><button type="button" data-panel-footer-down="${index}"${index === s.footer_links.length - 1 ? ' disabled' : ''}>↓</button><button type="button" class="del" data-panel-footer-remove="${index}" title="Remove this link">×</button></span></div><label class="doc-field"><span>Label</span><input data-panel-footer-label="${index}" value="${esc(item.label || '')}"></label><label class="doc-field"><span>Link address</span><input data-panel-footer-url="${index}" value="${esc(item.url || '')}" placeholder="https:// or #/page"></label></div>`).join('');
+    box.innerHTML = `${docPanelHead('Site footer', 'Footer')}<div class="doc-panel-body"><label class="doc-field"><span>Footer name</span><input data-footer-setting="footer_name" value="${esc(s.footer_name || '')}"></label><label class="doc-field"><span>Footer label</span><input data-footer-setting="footer_label" value="${esc(s.footer_label || '')}"></label><p class="doc-hint">Footer links appear across the bottom of every page.</p>${rows || '<p class="doc-hint">No footer links yet.</p>'}<button type="button" class="doc-wide-btn" data-panel-footer-add>+ Add a footer link</button></div>`;
+    box.querySelectorAll('[data-footer-setting]').forEach(input => {
+      const key = input.dataset.footerSetting;
+      const apply = () => { const target = siteSettings(); target[key] = input.value; markDirty(); };
+      input.addEventListener('input', apply);
+      input.addEventListener('change', () => { apply(); docRecord('Changed the footer'); docRenderPage(); docUpdateStatus(); });
+    });
+    box.querySelectorAll('[data-panel-footer-label],[data-panel-footer-url]').forEach(input => {
+      const index = Number(input.dataset.panelFooterLabel ?? input.dataset.panelFooterUrl);
+      const key = input.dataset.panelFooterLabel !== undefined ? 'label' : 'url';
+      const apply = () => { const target = siteSettings(); if (!Array.isArray(target.footer_links)) return; target.footer_links[index] = target.footer_links[index] || {}; target.footer_links[index][key] = input.value; markDirty(); };
+      input.addEventListener('input', apply);
+      input.addEventListener('change', () => { apply(); docRecord('Changed a footer link'); docRenderPage(); docRenderPanel(); });
+    });
+    const moveLink = (index, delta) => {
+      const list = siteSettings().footer_links;
+      const to = index + delta;
+      if (!Array.isArray(list) || to < 0 || to >= list.length) return;
+      list.splice(to, 0, list.splice(index, 1)[0]);
+      markDirty(); docRecord('Reordered footer links'); docRenderPage(); docRenderPanel(); docUpdateStatus();
+    };
+    box.querySelectorAll('[data-panel-footer-up]').forEach(button => button.addEventListener('click', () => moveLink(Number(button.dataset.panelFooterUp), -1)));
+    box.querySelectorAll('[data-panel-footer-down]').forEach(button => button.addEventListener('click', () => moveLink(Number(button.dataset.panelFooterDown), 1)));
+    box.querySelectorAll('[data-panel-footer-remove]').forEach(button => button.addEventListener('click', () => {
+      const list = siteSettings().footer_links;
+      if (!Array.isArray(list)) return;
+      list.splice(Number(button.dataset.panelFooterRemove), 1);
+      markDirty(); docRecord('Removed a footer link'); docRenderPage(); docRenderPanel(); docUpdateStatus();
+    }));
+    box.querySelector('[data-panel-footer-add]')?.addEventListener('click', () => {
+      docOpenDialog('Add a footer link', [{ key: 'label', label: 'Label', placeholder: 'Faculty resources' }, { key: 'url', label: 'Link address', placeholder: 'https:// or #/page' }], 'Add link').then(values => {
+        if (!values) return;
+        const target = siteSettings();
+        if (!Array.isArray(target.footer_links)) target.footer_links = [];
+        target.footer_links.push({ label: values.label || 'New link', url: cleanUrl(values.url) || '' });
+        markDirty(); docRecord('Added a footer link'); docRenderPage(); docRenderPanel(); docUpdateStatus();
+      });
+    });
+  };
+
+  const docCardPanel = box => {
+    const page = docPageBySlug(docCardSlug);
+    if (!page) { docRegion = ''; docRenderPanel(); return; }
+    const links = Array.isArray(page.home_links) ? page.home_links : [];
+    const linkRows = links.map((item, index) => `<div class="doc-item"><div class="doc-item-head"><span>Quick link ${index + 1}</span><span class="doc-item-btns"><button type="button" class="del" data-card-link-remove="${index}" title="Remove this link">×</button></span></div><label class="doc-field"><span>Label</span><input data-card-link-label="${index}" value="${esc(item.label || '')}"></label><label class="doc-field"><span>Link address</span><input data-card-link-url="${index}" value="${esc(item.url || '')}" placeholder="https:// or #/page"></label></div>`).join('');
+    box.innerHTML = `${docPanelHead('Home page card', page.title || page.slug)}<div class="doc-panel-body"><p class="doc-hint">Click the card title or description to type. Both come from this page, so the home page and the page itself stay in sync.</p><label class="doc-field"><span>Card title</span><input data-card-field="title" value="${esc(page.title || '')}"></label><label class="doc-field"><span>Description</span><textarea rows="3" data-card-field="summary">${esc(page.summary || '')}</textarea></label><label class="doc-field"><span>Icon</span><input data-card-field="icon" value="${esc(page.icon || '')}"></label><div class="doc-facts"><div><span>Opens</span><strong>${esc(pageRoute(page))}</strong></div><div><span>Status</span><strong>${page.published ? 'Published' : 'Draft'}</strong></div></div><div class="doc-panel-section"><div class="doc-panel-section-head"><h4>Quick links</h4><span>${links.length}</span></div>${linkRows || '<p class="doc-hint">No quick links yet.</p>'}<button type="button" class="doc-wide-btn" data-card-link-add>+ Add a quick link</button></div><div class="doc-panel-actions"><button type="button" data-card-move="-1">Move left</button><button type="button" data-card-move="1">Move right</button><button type="button" data-card-hide>${page.show_home_card === false ? 'Show this card' : 'Remove this card'}</button><button type="button" data-card-open>Open this page</button></div></div>`;
+    box.querySelectorAll('[data-card-field]').forEach(input => {
+      const key = input.dataset.cardField;
+      const apply = () => { const target = docPageBySlug(docCardSlug); if (target) { target[key] = input.value; markDirty(); } };
+      input.addEventListener('input', apply);
+      input.addEventListener('change', () => { apply(); docRecord('Changed the card'); docRenderPage(); docRenderPanel(); docUpdateStatus(); });
+    });
+    box.querySelectorAll('[data-card-link-label],[data-card-link-url]').forEach(input => {
+      const index = Number(input.dataset.cardLinkLabel ?? input.dataset.cardLinkUrl);
+      const key = input.dataset.cardLinkLabel !== undefined ? 'label' : 'url';
+      const apply = () => { const target = docPageBySlug(docCardSlug); if (!target) return; if (!Array.isArray(target.home_links)) target.home_links = []; target.home_links[index] = target.home_links[index] || {}; target.home_links[index][key] = input.value; markDirty(); };
+      input.addEventListener('input', apply);
+      input.addEventListener('change', () => { apply(); docRecord('Changed a quick link'); docRenderPage(); docRenderPanel(); });
+    });
+    box.querySelector('[data-card-link-add]')?.addEventListener('click', () => { const target = docPageBySlug(docCardSlug); if (!target) return; if (!Array.isArray(target.home_links)) target.home_links = []; target.home_links.push({ label: 'New link', url: '#/' + target.slug }); markDirty(); docRecord('Added a quick link'); docRenderPage(); docRenderPanel(); });
+    box.querySelectorAll('[data-card-link-remove]').forEach(button => button.addEventListener('click', () => { const target = docPageBySlug(docCardSlug); if (!target || !Array.isArray(target.home_links)) return; target.home_links.splice(Number(button.dataset.cardLinkRemove), 1); markDirty(); docRecord('Removed a quick link'); docRenderPage(); docRenderPanel(); }));
+    box.querySelector('[data-card-move="-1"]')?.addEventListener('click', () => docMoveCard(docCardSlug, -1));
+    box.querySelector('[data-card-move="1"]')?.addEventListener('click', () => docMoveCard(docCardSlug, 1));
+    box.querySelector('[data-card-hide]')?.addEventListener('click', () => docEditPage(docCardSlug, target => { target.show_home_card = !target.show_home_card; }, 'Changed home card visibility'));
+    box.querySelector('[data-card-open]')?.addEventListener('click', () => { if (docCardSlug !== activeSlug) navigateTo(docCardSlug); });
+  };
 
   const moveBlockTo = (from, to) => {
     if (from === to || !activeBlocks[from]) return;
@@ -1981,7 +2696,7 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
     return {
       singleton: true, organization_name: (s.organization_name || '').trim(), site_name: (s.site_name || '').trim(), hero_eyebrow: (s.hero_eyebrow || '').trim(), hero_title: (s.hero_title || '').trim(), hero_description: (s.hero_description || '').trim(),
       hero_image_url: cleanUrl(s.hero_image_url) || '', logo_url: cleanUrl(s.logo_url) || '',
-      theme: { navy: color(theme.navy, '#0a2240'), blue: color(theme.blue, '#00a0df'), gold: color(theme.gold, '#c6b784'), gray: color(theme.gray, '#b1b1b1'), page: color(theme.page, '#f5f6f7'), panel: color(theme.panel, '#ffffff'), banner_variant: normalizeBannerVariant(theme.banner_variant), compact_banner: theme.compact_banner === true, hide_banner_college_name: theme.hide_banner_college_name === true, hide_banner_logo: theme.hide_banner_logo === true, hide_banner_title: theme.hide_banner_title === true, home_cards_minimal: theme.home_cards_minimal === true, home_cards_colorless: theme.home_cards_colorless === true, hide_home_nav: theme.hide_home_nav === true, show_page_sidebar: theme.show_page_sidebar !== false, show_link_columns: theme.show_link_columns !== false, show_module_cards: theme.show_module_cards !== false, scrollbar_track: color(theme.scrollbar_track, '#0a2240'), scrollbar_thumb: color(theme.scrollbar_thumb, '#c6b784'), scrollbar_thumb_hover: color(theme.scrollbar_thumb_hover, '#d8c993'), scrollbar_transparent_track: theme.scrollbar_transparent_track === true },
+      theme: { navy: color(theme.navy, '#0a2240'), blue: color(theme.blue, '#00a0df'), gold: color(theme.gold, '#c6b784'), gray: color(theme.gray, '#b1b1b1'), page: color(theme.page, '#f5f6f7'), panel: color(theme.panel, '#ffffff'), banner_variant: normalizeBannerVariant(theme.banner_variant), hide_banner: theme.hide_banner === true, compact_banner: theme.compact_banner === true, hide_banner_college_name: theme.hide_banner_college_name === true, hide_banner_logo: theme.hide_banner_logo === true, hide_banner_title: theme.hide_banner_title === true, home_cards_minimal: theme.home_cards_minimal === true, home_cards_colorless: theme.home_cards_colorless === true, hide_home_nav: theme.hide_home_nav === true, show_page_sidebar: theme.show_page_sidebar !== false, show_link_columns: theme.show_link_columns !== false, show_module_cards: theme.show_module_cards !== false, scrollbar_track: color(theme.scrollbar_track, '#0a2240'), scrollbar_thumb: color(theme.scrollbar_thumb, '#c6b784'), scrollbar_thumb_hover: color(theme.scrollbar_thumb_hover, '#d8c993'), scrollbar_transparent_track: theme.scrollbar_transparent_track === true },
       footer_name: (s.footer_name || '').trim(), footer_label: (s.footer_label || '').trim(),
       footer_links: (s.footer_links || []).map(x => ({ label: String(x.label || '').trim(), url: cleanUrl(x.url) || '' })).filter(x => x.label && x.url), updated_by: actor.id, updated_at: nowIso()
     };
@@ -2138,7 +2853,8 @@ h1[contenteditable]:focus,h2[contenteditable]:focus,h3[contenteditable]:focus,fi
       status((row.published ? 'Published' : 'Saved draft') + ' “' + row.title + '”.');
       setSaveLocation('Saved in Supabase → aa_site_pages · ' + slug + ' · ' + formatWhen(nowIso()));
       sendSaved({ slug, title: row.title, settings_mode: false });
-    } catch (error) { status(error.message || 'Could not save the page.', true); }
+      return true;
+    } catch (error) { status(error.message || 'Could not save the page.', true); return false; }
   };
   const deleteActivePage = async () => {
     const page = currentPage(); if (!page || page.is_home) return;

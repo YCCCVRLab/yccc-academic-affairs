@@ -275,3 +275,81 @@ body.sb-doc-mode{overflow:hidden}
 @media(max-width:1240px){.doc-main{grid-template-columns:232px minmax(0,1fr)}.doc-panel{display:none}}
 @media(max-width:980px){.doc-main{grid-template-columns:minmax(0,1fr)}.doc-rail{display:none}.doc-bar{flex-wrap:wrap;gap:8px;padding:6px 10px}.doc-brand-text small{display:none}.doc-route{display:none}.doc-stage{padding:12px 8px 40px}.doc-shortcuts{display:none}.doc-switch select{max-width:170px}}
 @media(max-width:640px){.doc-bar-actions .doc-state{display:none}.doc-ribbon{padding-left:2px;padding-right:2px}.doc-group{padding:0 6px}.doc-btn{height:28px;padding:0 8px;font-size:11px}}
+
+/* Document editor v3 — Word-style tabs, page sorter and full-site canvas */
+.doc-tabs{display:flex;align-items:flex-end;gap:2px;padding:0 10px;background:linear-gradient(#f8fafb,#edf1f3);border-bottom:1px solid #d3dae0}
+.doc-tabs [data-doc-tab]{position:relative;height:27px;margin-bottom:-1px;padding:0 14px;border:1px solid transparent;border-bottom:0;border-radius:6px 6px 0 0;background:transparent;color:#40505a;font:600 12px/1 Arial,"Segoe UI",sans-serif;cursor:pointer}
+.doc-tabs [data-doc-tab]:hover{background:#e4ebef;color:#0a2240}
+.doc-tabs [data-doc-tab].is-active{background:#fff;border-color:#d3dae0;color:#0a2240;font-weight:800;box-shadow:0 1px 0 #fff}
+.doc-tabs-hint{margin-left:auto;padding:0 6px 7px;overflow:hidden;color:#8a96a0;font-size:10.5px;white-space:nowrap;text-overflow:ellipsis}
+.doc-ribbon{padding:0 8px;align-items:stretch}
+.doc-ribbon-panel{display:flex;flex:1;align-items:stretch;min-width:0;scrollbar-width:none}
+.doc-ribbon-panel::-webkit-scrollbar{width:0;height:0;display:none}
+.doc-ribbon-panel>.doc-group{flex:1 0 auto}
+.doc-ribbon-panel[hidden]{display:none!important}
+.doc-group{min-height:82px;justify-content:flex-start;gap:0}
+.doc-group-gallery{padding-right:14px}
+.doc-gallery{display:grid;grid-template-columns:repeat(8,74px);gap:4px;padding:5px 0 2px}
+.doc-ribbon .doc-gallery-btn{display:flex;flex-direction:column;height:50px;padding:4px;gap:2px;border:1px solid #dbe3e8;border-radius:5px;background:#fbfcfd;color:#33434d;font-size:9.5px;font-weight:700;line-height:1.1}
+.doc-ribbon .doc-gallery-btn:hover{border-color:#00a0df;background:#eef8fc;color:#0a2240}
+.doc-gallery-mark{color:#0a2240;font-size:16px;line-height:1}
+.doc-variant-row{display:grid;grid-template-columns:repeat(5,62px);gap:4px;padding:4px 0 0}
+.doc-ribbon .doc-variant{display:flex;flex-direction:column;height:auto;padding:3px;gap:2px;border:1px solid transparent;background:transparent}
+.doc-ribbon .doc-variant.is-active{border-color:#0a2240;background:#eef6fa;box-shadow:0 0 0 1px #0a2240 inset}
+.doc-variant-thumb{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:30px;overflow:hidden;border-radius:3px;background:#eaf0f3;color:#0a2240;font-size:9px;font-weight:900;letter-spacing:.4px}
+.doc-variant .doc-variant-thumb span{display:none}
+.doc-variant .doc-variant-plain::after{content:"Aa";color:#111;font:italic 700 10px Georgia,"Times New Roman",serif}
+.doc-variant .doc-variant-branded::after{content:"YCCC";color:#e6d9ac;font:900 7px Arial,sans-serif;letter-spacing:.6px}
+.doc-variant-thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:center top}
+.doc-variant small{max-width:100%;overflow:hidden;color:#5d6a74;font-size:9px;font-weight:700;white-space:nowrap;text-overflow:ellipsis}
+.doc-variant-branded{background:linear-gradient(100deg,#071a30,#0a2240);color:#e6d9ac}
+.doc-variant-campus{color:#fff;background-color:#0a2240;background-size:cover;background-position:center}
+.doc-variant-plain{border:1px solid #d3dae0;background:#fff;color:#111;font-family:Georgia,"Times New Roman",serif}
+.doc-color-row{display:flex;gap:6px;padding:7px 0 0}
+.doc-color{display:flex;flex-direction:column;align-items:center;gap:3px;width:38px;color:#5d6a74;font-size:8.5px;font-weight:800;letter-spacing:.3px;text-transform:uppercase}
+.doc-color input{width:30px;height:25px;padding:0;border:1px solid #b9c6cd;border-radius:4px;background:#fff;cursor:pointer}
+.doc-toggle-row{flex-wrap:wrap;align-content:center;max-width:360px;gap:4px;padding:7px 0 0}
+.doc-toggle-row button{height:25px;padding:0 9px;border:1px solid #cdd8de;border-radius:999px;background:#fff;color:#40505a;font-size:10.5px;font-weight:700}
+.doc-toggle-row button.is-active{border-color:#0a2240;background:#0a2240;color:#fff}
+.doc-group-fields{position:relative;flex-direction:row;align-items:flex-start;gap:10px;max-width:none;padding-bottom:18px}
+.doc-field-inline{display:flex;flex-direction:column;gap:3px;width:160px;padding:5px 0 0}
+.doc-field-inline.wide{width:230px}
+.doc-group-fields .doc-group-label{position:absolute;right:0;bottom:2px;left:0}
+.doc-field-inline label{color:#8794a0;font-size:8.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+.doc-field-inline input{height:25px;padding:0 7px;border:1px solid #b9c6cd;border-radius:4px;background:#fff;color:#26323b;font:inherit;font-size:12px}
+.doc-stage{padding:26px 20px 70px;background:linear-gradient(#e9edf0,#e2e7ea)}
+.doc-stage-inner{width:fit-content;max-width:none;margin:0 auto}
+.doc-sheet{width:1180px;border-radius:2px;box-shadow:0 1px 2px rgba(10,34,64,.2),0 10px 30px rgba(10,34,64,.16)}
+.doc-frame{width:1180px}
+.doc-docs{gap:5px;max-height:40vh}
+.doc-docs .doc-slide{display:grid;grid-template-columns:22px minmax(0,1fr);gap:7px;align-items:center;padding:6px 7px;border:1px solid #e0e7eb;border-radius:6px;background:#fbfcfd}
+.doc-docs .doc-slide:hover{border-color:#9fc6db;background:#f2f9fc}
+.doc-docs .doc-slide[aria-current="true"]{border-color:#0a2240;background:#eef6fa;box-shadow:0 0 0 1px #0a2240 inset;color:inherit}
+.doc-slide-num{display:grid;place-items:center;width:22px;height:22px;border-radius:3px;background:#e5ebef;color:#5d6a74;font-size:10px;font-weight:800}
+.doc-docs .doc-slide[aria-current="true"] .doc-slide-num{background:#0a2240;color:#fff}
+.doc-slide-body{display:flex;flex-direction:column;gap:1px;min-width:0}
+.doc-slide-title{overflow:hidden;color:#0a2240;font-size:11.5px;font-weight:700;text-align:left;white-space:nowrap;text-overflow:ellipsis}
+.doc-slide-route{overflow:hidden;color:#8794a0;font-size:9.5px;text-align:left;white-space:nowrap;text-overflow:ellipsis}
+.doc-slide-state{position:absolute;top:6px;right:6px;width:5px;height:5px;border-radius:50%;background:#16834a}
+.doc-slide-state.is-draft{background:#c0c8ce}
+.doc-zoom{display:flex;align-items:center;gap:2px}
+.doc-zoom button{min-width:22px;height:20px;padding:0 5px;border:1px solid #cdd8de;border-radius:4px;background:#fff;color:#40505a;font:700 10px Arial,sans-serif;cursor:pointer}
+.doc-zoom button:hover{background:#eef4f7}
+#sbDocPagePos{color:#40505a;font-weight:700;white-space:nowrap}
+.doc-panel-checks{display:flex;flex-direction:column;gap:4px;margin:2px 0 4px}
+.doc-panel-checks label,.doc-checkbox{display:flex;align-items:center;gap:6px;color:#40505a;font-size:11px;font-weight:700}
+.doc-panel-checks input,.doc-checkbox input{width:auto}
+.doc-variant-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:4px}
+.doc-variant-btn{display:flex;flex-direction:column;gap:3px;padding:4px;border:1px solid #d7e0e5;border-radius:5px;background:#fbfcfd;cursor:pointer}
+.doc-variant-btn.is-active{border-color:#0a2240;background:#eef6fa;box-shadow:0 0 0 1px #0a2240 inset}
+.doc-variant-btn strong{color:#40505a;font-size:9.5px;font-weight:700;text-align:left}
+@media(max-width:1500px){.doc-ribbon-panel{overflow-x:auto}.doc-tabs-hint{display:none}}
+@media(max-width:1240px){.doc-tabs-hint{display:none}}
+@media(max-width:980px){.doc-tabs{padding-left:4px}.doc-tabs [data-doc-tab]{padding:0 9px;font-size:11px}.doc-ribbon{min-height:0}.doc-group{min-height:0}.doc-zoom{display:none}}
+#sbDocEditor .doc-docs,#sbDocEditor .doc-stage,#sbDocEditor .doc-panel,#sbDocEditor .doc-ribbon{scrollbar-width:thin;scrollbar-color:#b9c6ce transparent}
+#sbDocEditor .doc-docs::-webkit-scrollbar,#sbDocEditor .doc-stage::-webkit-scrollbar,#sbDocEditor .doc-panel::-webkit-scrollbar,#sbDocEditor .doc-ribbon::-webkit-scrollbar{width:11px;height:11px}
+#sbDocEditor .doc-docs::-webkit-scrollbar-track,#sbDocEditor .doc-stage::-webkit-scrollbar-track,#sbDocEditor .doc-panel::-webkit-scrollbar-track,#sbDocEditor .doc-ribbon::-webkit-scrollbar-track{background:transparent}
+#sbDocEditor .doc-docs::-webkit-scrollbar-thumb,#sbDocEditor .doc-stage::-webkit-scrollbar-thumb,#sbDocEditor .doc-panel::-webkit-scrollbar-thumb,#sbDocEditor .doc-ribbon::-webkit-scrollbar-thumb{border:3px solid transparent;border-radius:8px;background:#bcc8cf;background-clip:content-box}
+#sbDocEditor .doc-docs::-webkit-scrollbar-thumb:hover,#sbDocEditor .doc-stage::-webkit-scrollbar-thumb:hover,#sbDocEditor .doc-panel::-webkit-scrollbar-thumb:hover,#sbDocEditor .doc-ribbon::-webkit-scrollbar-thumb:hover{background:#95a6b0;background-clip:content-box}
+@media(max-height:820px){.doc-docs{max-height:26vh}.doc-rail{gap:10px;padding:10px 12px 12px}.doc-rail-outline{min-height:96px}}
+@media(max-width:1320px){.doc-field-inline{width:150px}.doc-field-inline.wide{width:210px}}
